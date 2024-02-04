@@ -1,1 +1,1 @@
-Tello SDK 2.0 User Guide can be found at: https://github.com/srothh/ppmrob/blob/17c7f804427dd2056b2709c30166e64aa6a508ba/Tello%20SDK%202.0%20User%20Guide.pdf
+[Tello SDK 2.0 User Guide](https://github.com/srothh/ppmrob/blob/17c7f804427dd2056b2709c30166e64aa6a508ba/Tello%20SDK%202.0%20User%20Guide.pdf) can be viewed here.
