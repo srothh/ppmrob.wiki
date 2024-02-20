@@ -3,3 +3,6 @@ See link to [Miro board](https://miro.com/welcomeonboard/YTNMNlFOSnh0dGZsUWl0N0g
 At the moment:
 ![image](https://github.com/srothh/ppmrob/assets/128387629/ac1aeba9-109d-4639-ad7b-77007d1ffe19)
 
+# Planning
+Maybe as a behavior tree of following structure:
+![image](https://github.com/srothh/ppmrob/assets/128387629/8f9f52fb-05c8-40d5-8d4c-ad0d86bc1d2e)
