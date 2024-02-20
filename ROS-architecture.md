@@ -6,3 +6,13 @@ At the moment:
 # Planning
 Maybe as a behavior tree of following structure:
 ![image](https://github.com/srothh/ppmrob/assets/128387629/8f9f52fb-05c8-40d5-8d4c-ad0d86bc1d2e)
+
+# Drone 
+
+# Control
+
+# Battery
+
+# CV
+
+# Odometry
