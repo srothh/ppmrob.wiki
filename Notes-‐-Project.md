@@ -2,7 +2,10 @@
 Modularisierung in der Gruppe SEHR wichtig (daher ja ROS und Docker - bequemer Austausch).  
 Pretraining: Raum durchfliegen [weltliche Seiten lernen, sodass ich weiß, wo ich schaue (weil sonst nach 20 Wendungen zu weit weg)].  
 Zuerst leere Node-Strukturen, um Architektur festzulegen.  
-Kommunikation erfolgt durch UDP Pakete (ad hoc Netzwerk - d.h. eine Person kann kommunizieren auf einmal).
+Kommunikation erfolgt durch UDP Pakete (ad hoc Netzwerk - d.h. eine Person kann kommunizieren auf einmal).  
+statische hoehe ~ halbmeter empfohlen.  
+TI als Target Identification oder Task Identification <=> Subgoals.  
+
 
 ## Drone (Notizen von Meetings)
 Denke über Drohne abstrakt - wie ein ROS-Node (API in TUWEL) und Black-Box system [kann somit mit Dummy fürs Testen ersetzen].  
@@ -24,6 +27,11 @@ Bei Fund wird simuliert, dass Drohne runterfliegt & landet daneben and dann zur�
 Fertig bei N erkannten Opfer (==> beim Test: Zeitmessungen, gewonnen wenn niedrigste Zeit).  
 Wenn wir eine Pfadplanung machen wollen: dann kriegen wir eine Karte vorweg (dann müssen wir uns das überlegen, wohin wir fliegen).
   - Wenn keine Planung, dann visueller Kompass (wahrscheinlich auch optional).
+Planänderung soll möglich sein.
+
+## Safety (Notizen von Meetings)
+Man sollte ein node aus einbauen, dass mit einer Taste gleich Landmaneuver ausführt.
+ 
 
 # Testing
 1. Start your Docker Compose network: Use the `docker compose up --build` command to start your network.
