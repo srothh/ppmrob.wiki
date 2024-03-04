@@ -12,8 +12,8 @@ Maybe as a behavior tree of following structure:
 ![image](https://github.com/srothh/ppmrob/assets/128387629/8f9f52fb-05c8-40d5-8d4c-ad0d86bc1d2e)
 
 Useful links (versions important!): 
-- [py_trees_ros documentation](https://docs.ros.org/en/noetic/api/py_trees_ros/html/index.html)
-- [py_trees docs](https://py-trees.readthedocs.io/en/release-0.7.x/modules.html#py_trees.decorators.FailureIsRunning)
+- [py_trees_ros documentation](https://docs.ros.org/en/noetic/api/py_trees_ros/html/)
+- [py_trees docs](https://docs.ros.org/en/noetic/api/py_trees/html/)
 
 # Drone 
 
