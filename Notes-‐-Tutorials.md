@@ -1,3 +1,23 @@
+# ROS - Project file structure ([source](https://www.yahboom.net/public/upload/upload-html/1640334504/7.2%20Introduction%20of%20project%20files.html))
+`build`, `devel` and `install` folders are automatically created by the `catkin_make` (or `catkin_make install`) command.
+## Function package
+File structure:
+
+    |-- CMakeLists.txt  # (Required) The compilation rules of the current package.
+    |—— package.xml     # (Required) The description of the package. Usually,we will add some ros library support file.
+    |—— include folder  # Store c++ header files
+    |—— config folder   # Store parameter configuration files
+    |—— launch folder   # Store launch file(.launch or.xml)
+    |—— meshes folder   # Store 3D models of robots or simulation scenes(.sda, .stl, .dae,etc)
+    |—— urdf folder     # Storage model description of the robot(.urdf or .xacro)
+    |—— rviz folder     # rviz file
+    |—— src folder      # c++ code
+    |—— scripts folder  # Executable scripts; such as shell scripts (.sh), Python scripts (.py)
+    |—— srv folder      # customize service
+    |—— msg folder      # customize topic
+    |—— action folder   # customize action
+
+
 # About Docker (from [virginia](https://less-lab-uva.github.io/CS4501-Fall2022/labs/lab1/))
 
 Docker allows us to create an isolated Ubuntu enviroment that is runnable _from inside another operating system_.  
