@@ -26,58 +26,133 @@ Useful links (versions important!):
 
 ### test
 
+#### tello cli
+to test sending commands and receiving responses
+
 ```bash
-#start servers
+/catkin_ws/src/drone/scripts# python3 tello/tello.py
+```
 
-$ rosrun tello tello_node.py
+test protokol:
 
-# start state listener
+1 poweron drone
 
-$ rosrun tello state_listener.py
+2 connect to wifi
 
-# start action client
+3 start cli client
 
-$ rosrun tello launch_client.py
+4 'command' -> watch for receiving 'ok' and drone starts blinking green
 
-# view/save camera images
+5 'takeoff'
 
-$ rosrun tello image_listener.py
+6 'land' 
+
+
+#### tello status
+test receiving tello status messages on port 8890
+
+```bash
+# nc -ul 8890
+```
+
+#### startup and test node
+
+```bash
+#configure ros environment
+
+$ source devel/setup.bash
+
+#start emergency safety node
+
+$ rosrun drone safety_node.py
+
+#start action servers
+
+$ rosrun drone drone_node.py
+
+# start image listener client
+
+$ rosrun drone image_listener.py
+
+$ rosrun tello cv_node.py
+# start movement action client
+
+$ rosrun drone action_client.py
 
 ```
-#### Notes
 
-* if battery < 70 strange things happen, 
-** error No valid imu
-** error no joystick
+
+#### Troubleshooting
+
+* error No valid imu
+
+* error no joystick
+
+** battery < 70
+
+** low light 
+
+* unstable flight
+
+** low light
 
 ### Actions
 
 | action  | argument  |   |
 |---|---|---|
 | launch  | bool order  | true: takeoff <br> false: land  |
-| rotate |  int bearing  | negative: ccw <br> positive cw  |
-| x |  int distance  | negative: back <br> positive forward  |
-| y |  int distance  | negative: left <br> positive right  |
-| z |  int distance  | negative: down <br> positive up  |
-|  command | string  | execute command  | 
+| move |  geometry_msgs/Transform  | movement in x,y,z and rotation in z |
+|  command | string  | execute sdk command  | 
 
 ### Sensors
 
 sensordata published in topics
 
-| publisher  | topic | comment |
+| publisher  | topic | msg type |comment |
 |---|---|---|
-| TelemetrySensor  | telemetry  | all state fields |
-| BatteryPublisher  | battery | battery status |
-| ImageSensor  | camera/forward | image data |
+| TwistSensor  | /drone/twist |  geometry_msgs/TwistStamped | velocity in x,y,z. with timestamp |
+| BatterySensor  | /drone/battery | std_msgs/UInt8 | battery level in % |
+| ImageSensor  | /drone/camera | Image | Image data | 
 
 #### BatteryPublisher 
 
-queries actively the status of the battery (command 'battery?') to prevent safety hutdown after 15 sec. NOT WORKING
+pubishes the status of the battery read from the tello status string
+ 
+ ```
+ $ rostopic echo /drone/battery
+---
+data: 66
+---
+data: 66
+---
+ ```
 
-#### TelemetrySensor
 
-contains all fields from the status string broadcasted by the drone
+#### TwistSensor
+
+reads fields from the status string broadcasted by the drone
+
+```
+$ rostopic echo /drone/twist
+
+header: 
+  seq: 3076
+  stamp: 
+    secs: 1708002179
+    nsecs: 882850885
+  frame_id: "velocity"
+twist: 
+  linear: 
+    x: 10.0
+    y: 0.0
+    z: 0.0
+  angular: 
+    x: 0.0
+    y: 0.0
+    z: 0.0
+```
+
+#### available fields from the tello status string
 
 - pitch:%d
 - roll:%d
@@ -103,17 +178,6 @@ publishes image data from the camera.
 * links:
 http://wiki.ros.org/cv_bridge/Tutorials/ConvertingBetweenROSImagesAndOpenCVImagesPython
 
-### Servers
-
-* KeepAliveServer
-
-#### TODO
-
-- preempted actions: drone should stop current command
-- set speed
-- streaming server: false colors (blue/red)
-- command timeout
-# Control
 
 # Battery
 
