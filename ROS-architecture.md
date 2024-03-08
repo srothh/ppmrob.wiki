@@ -181,6 +181,19 @@ http://wiki.ros.org/cv_bridge/Tutorials/ConvertingBetweenROSImagesAndOpenCVImage
 
 # Battery
 
+## Topics
+
+- cv/victim
+- cv/lines
+
+Both topics use [geometry_msgs/Polygon Message](https://docs.ros.org/en/api/geometry_msgs/html/msg/Polygon.html) to publish coordinates of victims/lines. The messages contain a [Point32[]](https://docs.ros.org/en/api/geometry_msgs/html/msg/Point32.html) consisting of x, y and z coordinates (z coordinate is ignored for our case) which stores either:
+
+- cv/victim &rarr; [upper_left, bottom_right, ...] of the bounding box
+- cv/lines &rarr; [start_point, end_point, ...] of the line
+
+> [!IMPORTANT] 
+> It is important to know, that the points are stored after another and not grouped. So always two indices in the Point32[] correspond to one victim/line.
+
 # CV
 
 # Odometry
