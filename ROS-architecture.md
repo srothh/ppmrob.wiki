@@ -181,6 +181,8 @@ http://wiki.ros.org/cv_bridge/Tutorials/ConvertingBetweenROSImagesAndOpenCVImage
 
 # Battery
 
+# CV
+
 ## Topics
 
 - cv/victim
@@ -193,7 +195,5 @@ Both topics use [geometry_msgs/Polygon Message](https://docs.ros.org/en/api/geom
 
 > [!IMPORTANT] 
 > It is important to know, that the points are stored after another and not grouped. So always two indices in the Point32[] correspond to one victim/line.
-
-# CV
 
 # Odometry
