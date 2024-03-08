@@ -100,9 +100,9 @@ $ rosrun drone action_client.py
 
 | action  | argument  |   |
 |---|---|---|
-| launch  | bool order  | true: takeoff <br> false: land  |
-| move |  geometry_msgs/Transform  | movement in x,y,z and rotation in z |
-|  command | string  | execute sdk command  | 
+| launch  | bool takeoff  | true: takeoff <br> false: land  |
+| move |  geometry_msgs/Transform target  | movement in x,y,z and rotation in z |
+|  command | string command | execute sdk command  | 
 
 ### Sensors
 
@@ -114,7 +114,7 @@ sensordata published in topics
 | BatterySensor  | /drone/battery | std_msgs/UInt8 | battery level in % |
 | ImageSensor  | /drone/camera | Image | Image data | 
 
-#### BatteryPublisher 
+#### BatterySensor 
 
 pubishes the status of the battery read from the tello status string
  
