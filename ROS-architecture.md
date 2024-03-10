@@ -9,7 +9,7 @@ Inspired by professor:
 
 # Planning
 
-## Actions/Topics/Service
+## Actions/Topics/Services
 ### Needed
 
 **Return home:**
