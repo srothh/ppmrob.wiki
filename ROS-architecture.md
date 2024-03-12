@@ -214,4 +214,26 @@ Both topics use [geometry_msgs/Polygon Message](https://docs.ros.org/en/api/geom
 > [!IMPORTANT] 
 > It is important to know, that the points are stored after another and not grouped. So always two indices in the Point32[] correspond to one victim/line.
 
+# Cockpit
+
+Visualization module, subscribes available topics and tries to paint a picture about the drones state.
+
+subscribed topics:
+
+```
+$ rosnode info /cockpit
+...
+Subscriptions: 
+ * /TransformActionServer/goal [unknown type]
+ * /battery/return_signal [unknown type]
+ * /drone/battery [unknown type]
+ * /drone/camera [unknown type]
+ * /drone/twist [unknown type]
+ * /move/goal [unknown type]
+ * /odometry/return_signal [unknown type]
+
+...
+```
+
+
 # Odometry
