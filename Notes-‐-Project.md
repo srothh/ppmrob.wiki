@@ -6,7 +6,6 @@ Kommunikation erfolgt durch UDP Pakete (ad hoc Netzwerk - d.h. eine Person kann 
 statische hoehe ~ halbmeter empfohlen.  
 TI als Target Identification oder Task Identification <=> Subgoals.  
 
-
 ## Drone (Notizen von Meetings)
 Denke über Drohne abstrakt - wie ein ROS-Node (API in TUWEL) und Black-Box system [kann somit mit Dummy fürs Testen ersetzen].  
 Von dem Blackbox Data an Control-Node, der weiter (bi-)direktional mit z.B. CV-Node, Planning-Node, usw.
@@ -17,16 +16,12 @@ Körper wird teilweise verdeckt (partial occlusion - deep learning).
 Arbeite am besten nicht mit RGB sondern YUV(Bildbearbeitung).
 
 ## Batteriemodul (Notizen von Meetings)
-
 Energieverbrauch zu beachten, muss zurückkehren zu dem Startpunkt wenn zu wenig Strom.  
-Erfahrungswert: schaue alle 5 Sek. (mache aber konfigurierbar) (könnte auch mit Drohn direkt reden statt über
-Controller - node aus??], z.B. unter 10% ==> fliege nach 'Hause'.
+Erfahrungswert: schaue alle 5 Sek. (mache aber konfigurierbar) (könnte auch mit Drohn direkt reden statt über Controller - node aus??], z.B. unter 10% ==> fliege nach 'Hause'.
 
 ## Planung (Notizen von Meetings)
 Bei Fund wird simuliert, dass Drohne runterfliegt & landet daneben and dann zurück in Luft.  
 Fertig bei N erkannten Opfer (==> beim Test: Zeitmessungen, gewonnen wenn niedrigste Zeit).  
-Wenn wir eine Pfadplanung machen wollen: dann kriegen wir eine Karte vorweg (dann müssen wir uns das überlegen, wohin wir fliegen).
-  - Wenn keine Planung, dann visueller Kompass (wahrscheinlich auch optional).
 Planänderung soll möglich sein.
 
 ## Safety (Notizen von Meetings)
