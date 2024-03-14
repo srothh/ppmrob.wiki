@@ -453,3 +453,343 @@ if __name__ == '__main__':
     sub = rospy.Subscriber("/turtle1/pose", Pose, callback=pose_callback)  # can have multiple subscribers
     rospy.spin()
 ```
+
+# [`py_trees`](https://docs.ros.org/en/noetic/api/py_trees/html/)
+## Behaviours
+<=> the leaf nodes.  
+Usually representative of either a *check* (am I hungry?), or an *action* (buy some chocolate cookies).  
+Behaviours in `py_trees` are created by subclassing the [`Behaviour`](https://docs.ros.org/en/noetic/api/py_trees/html/modules.html#py_trees.behaviour.Behaviour) class. A skeleton:
+
+    import py_trees
+    import random
+    class Foo(py_trees.Behaviour):
+        def __init__(self, name):
+            """
+            Minimal one-time initialisation. A good rule of thumb is
+            to only include the initialisation relevant for being able
+            to insert this behaviour in a tree for offline rendering to
+            dot graphs. I.e.:
+            - No HW connections, e.g. usb lidars
+            - No middleware connections to other SW, e.g. ROS pubs/subs/services
+            - No need to fire up other needlessly heavy resources, e.g. heavy threads 
+            in the background
+            Other one-time initialisation requirements should be met via
+            the setup() method.
+            """
+            super(Foo, self).__init__(name)
+
+        def setup(self, timeout):
+            """
+            When is this called?
+            This function should be either manually called by your program
+            or indirectly called by a parent behaviour when it's own setup
+            method has been called.
+            If you have vital initialisation here, a useful design pattern
+            is to put a guard in your initialise() function to barf the
+            first time your behaviour is ticked if setup has not been
+            called/succeeded.
+
+            What to do here?
+            Delayed one-time initialisation that would otherwise interfere
+            with offline rendering of this behaviour in a tree to dot graph.
+            Good examples include:
+            - Hardware or driver initialisation
+            - Middleware initialisation (e.g. ROS pubs/subs/services)
+            `setup` handles all other one-time initialisations of resources that are 
+            required for execution.
+            """
+            self.logger.debug("  %s [Foo::setup()]" % self.name)
+
+        def initialise(self):
+            """
+            When is this called?
+            The first time your behaviour is ticked and anytime the
+            status is not RUNNING thereafter - i.e., kicks in only when the behaviour 
+            is not already running.
+
+            What to do here?
+            Any initialisation you need before putting your behaviour
+            to work.  
+            Configures and resets the behaviour ready for (repeated) execution.
+            """
+            self.logger.debug("  %s [Foo::initialise()]" % self.name)
+
+        def update(self):
+            """
+            When is this called?
+            Every time your behaviour is ticked.
+
+            What to do here?
+            - Triggering, checking, monitoring. Anything...but do not block!
+            - Set a feedback message
+            - must return a py_trees.Status.[RUNNING, SUCCESS, FAILURE]
+            Is responsible for deciding the behaviour [Status](https://docs.ros.org/en/noetic/api/py_trees/html/behaviours.html#status-section).  
+            Never blocks, at most it just monitors the progress and holds up any 
+            decision making required by a tree that is ticking the behaviour by 
+            setting it’s status to RUNNING.
+            """
+            self.logger.debug("  %s [Foo::update()]" % self.name)
+            ready_to_make_a_decision = random.choice([True, False])
+            decision = random.choice([True, False])
+            if not ready_to_make_a_decision:
+                return py_trees.Status.RUNNING
+            elif decision:
+                self.feedback_message = "We are not bar!"
+                return py_trees.Status.SUCCESS
+            else:
+                self.feedback_message = "Uh oh"
+                return py_trees.Status.FAILURE
+
+        def terminate(self, new_status):
+            """
+            When is this called?
+            Whenever your behaviour switches to a non-running state.
+                - SUCCESS || FAILURE : your behaviour's work cycle has finished
+                - INVALID : a higher priority branch has interrupted, or shutting down
+            """
+            self.logger.debug("  %s [Foo::terminate()][%s->%s]" % (self.name, self.status, new_status))
+
+### Lifecycle
+  
+The parent `tick()` method is responsible for determining when to call `initialise()`, `stop()` and `terminate()` methods.  
+The parent `tick()` method always calls `update()`.  
+
+#### Status
+
+The enum also includes `INVALID` (b4 1-st entry, ...).
+
+#### Feedback Message
+
+A behaviour has a naturally built in feedback message that can be cleared in the `initialise()` or `terminate()` methods and updated in the `update()` method.
+
+*Alter a feedback message when significant events occur.*
+
+The feedback message is designed to assist in notifying humans when a significant event happens or for deciding when to log the state of a tree. If you notify or log every tick, then you end up with alot of noise sorting through an abundance of data in which nothing much is happening to find the one point where something significant occurred that led to surprising or catostrophic behaviour.
+
+## Composites
+
+[Composites](https://docs.ros.org/en/noetic/api/py_trees/html/modules.html#py-trees-composites-module) are the **factories** and **decision makers** of a behaviour tree. They are responsible for shaping the branches. *You should never need to subclass or create new composites.*   
+![composites](https://github.com/srothh/ppmrob/assets/128387629/22ce9a8a-ca9a-46d1-a101-37fe2cdef561)
+
+Composite behaviours typically manage children and apply some logic to the way they execute and return a result, but generally don’t do anything themselves. Perform the checks or actions you need to do in the non-composite behaviours.
+
+### [Sequence](https://docs.ros.org/en/noetic/api/py_trees/html/modules.html#py_trees.composites.Sequence)
+
+As known. The sequence halts once it sees a child is `RUNNING` and then returns the result. It does not get stuck in the running behaviour.
+
+### [Selector](https://docs.ros.org/en/noetic/api/py_trees/html/modules.html#py_trees.composites.Selector)
+A selector executes each of its child behaviours in turn until one of them succeeds, at which point it itself returns `RUNNING` or `SUCCESS`, or it runs out of children at which point it itself returns `FAILURE`. We usually refer to selecting children as a means of choosing between priorities. Each child and its subtree represent a decreasingly lower priority path.
+
+### Chooser
+
+Once a child is selected, it cannot be interrupted by higher priority siblings. As soon as the chosen child itself has finished it frees the chooser for an alternative selection. i.e. priorities only come into effect if the chooser wasn’t running in the previous tick.
+
+### Parallel
+
+Ticks every child every time the parallel is run (a poor man’s form of paralellism).
+
+## Decorators
+
+Manage a single child and provide common modifications to their underlying child behaviour.  
+![Example_decorator](https://github.com/srothh/ppmrob/assets/128387629/c531a2f9-8de4-46a6-b290-8b7be234d9f3)
+
+### [Decorators](https://docs.ros.org/en/noetic/api/py_trees/html/decorators.html) (Hats) 
+
+    py_trees.decorators.Condition()
+    py_trees.decorators.Inverter()
+    py_trees.decorators.OneShot()
+    py_trees.decorators.TimeOut()
+    py_trees.decorators.FailureIsRunning()
+    py_trees.decorators.FailureIsSuccess()
+    py_trees.decorators.RunningIsFailure()
+    py_trees.decorators.RunningIsSuccess()
+    py_trees.decorators.SuccessIsFailure()
+    py_trees.decorators.SuccessIsRunning()
+
+
+## Blackboards
+
+No sharing between tree instances.  
+No locking for reading/writing.  
+Global scope, i.e. any behaviour can access any variable.  
+No external communications (e.g. to a database).
+
+You can instantiate the blackboard from anywhere in your program. Even disconnected calls will get access to the same data store.
+
+    def check_foo():
+        blackboard = Blackboard()
+        assert(blackboard.foo, "bar")
+    if __name__ == '__main__':
+        blackboard = Blackboard()
+        blackboard.foo = "bar"
+        check_foo()
+
+If the key value you are interested in is only known at runtime, then you can set/get from the blackboard without the convenient variable style access:
+
+    blackboard = Blackboard()
+    result = blackboard.set("foo", "bar")
+    foo = blackboard.get("foo")
+
+The blackboard can also be converted and printed (with highlighting) as a string: `print(Blackboard())`
+
+## Trees
+
+While a graph of connected behaviours and composites form a tree in their own right (i.e. it can be initialised and ticked), it is usually convenient to wrap your tree in another class to take care of alot of the housework and provide some extra bells and whistles that make your tree flourish.
+
+### [The Behaviour Tree](https://docs.ros.org/en/noetic/api/py_trees/html/trees.html#the-behaviour-tree)
+
+reference implementation, features:
+- Pre and post tick handlers to execute code automatically before and after a tick
+- Visitor access to the parts of the tree that were traversed in a tick
+- Subtree pruning and insertion operations
+- Continuous tick-tock support
+
+#### Skeleton
+
+The most basic feature of the behaviour tree is it’s automatic tick-tock. You can `tick_tock()` for a specific number of iterations, or indefinitely and use the `interrupt()` method to stop it.
+
+    #!/usr/bin/env python
+    import py_trees
+    if __name__ == '__main__':
+        root = py_trees.composites.Selector("Selector")
+        high = py_trees.behaviours.Success(name="High Priority")
+        med = py_trees.behaviours.Success(name="Med Priority")
+        low = py_trees.behaviours.Success(name="Low Priority")
+        root.add_children([high, med, low])
+        behaviour_tree = py_trees.trees.BehaviourTree(root)
+        behaviour_tree.setup(15)
+        try:
+            behaviour_tree.tick_tock(
+                sleep_ms=500,
+                number_of_iterations=py_trees.trees.CONTINUOUS_TICK_TOCK,
+                pre_tick_handler=None,
+                post_tick_handler=None
+            )
+        except KeyboardInterrupt:
+            behaviour_tree.interrupt()
+
+#### Pre/Post Tick Handlers
+
+Pre and post tick handlers can be used to perform some activity on or with the tree immediately before and after ticking. This is mostly useful with the continuous `tick_tock()` mechanism.
+- extracting data from the blackboard
+
+The [py-trees-demo-tree-stewardship](https://docs.ros.org/en/noetic/api/py_trees/html/demos.html#py-trees-demo-tree-stewardship-program) program demonstrates a very simple pre-tick handler that just prints a line to stdout notifying the user of the current run.
+
+#### Visitors 
+
+Visitors are entities that can be passed to a tree implementation (e.g. `BehaviourTree`) and used to either visit each and every behaviour in the tree, or visit behaviours as the tree is traversed in an executing tick. At each behaviour, the visitor runs its own method on the behaviour to do as it wishes - logging, introspecting, etc.
+
+The py-trees-demo-tree-stewardship program demonstrates the two reference visitor implementations:
+- `DebugVisitor` prints debug logging messages to stdout and
+- `SnapshotVisitor` collects runtime data to be used by visualisations
+
+        behaviour_tree = py_trees.trees.BehaviourTree(root)
+        behaviour_tree.visitors.append(py_trees.visitors.DebugVisitor())
+        snapshot_visitor = py_trees.visitors.SnapshotVisitor()
+        behaviour_tree.visitors.append(snapshot_visitor)
+
+These visitors are automatically run inside the tree’s tick method.  
+
+    behaviour_tree.tick()
+    ascii_tree = py_trees.display.ascii_tree(
+        behaviour_tree.root,
+        snapshot_information=snapshot_visitor)
+    )
+    print(ascii_tree)
+
+## Visualisation
+
+### Ascii Trees
+
+You can get a very simple ascii representation of the tree on stdout with [`print_ascii_tree()`](https://docs.ros.org/en/noetic/api/py_trees/html/modules.html#py_trees.display.print_ascii_tree)
+
+Example:
+
+    root = py_trees.composites.Sequence("Sequence")
+    for action in ["Action 1", "Action 2", "Action 3"]:
+        b = py_trees.behaviours.Count(
+                name=action,
+                fail_until=0,
+                running_until=1,
+                success_until=10)
+        root.add_child(b)
+    py_trees.display.print_ascii_tree(root)
+
+prints:  
+![ascii representation example](https://github.com/srothh/ppmrob/assets/128387629/8ea1f977-d06b-4e66-9801-f04cb1bbcb58)
+
+
+*To additionally display status and feedbback message from every behaviour in the tree, simply set the `show_status` flag to `True`.*
+
+### Ascii Trees (Runtime)
+
+When a tree is ticking, it is important to be able to catch the status and feedback message from each behaviour that has been traversed. You can do this by using the `SnapshotVisitor` in conjunction with the `ascii_tree()` function.
+
+Example:
+Use the `SnapshotVisitor` and `BehaviourTree` to generate snapshot information at each tick and feed that to a post tick handler that will print the traversed ascii tree complete with status and feedback messages.
+
+    def post_tick_handler(snapshot_visitor, behaviour_tree):
+        print(py_trees.display.ascii_tree(behaviour_tree.root,
+              snapshot_information=snapshot_visitor))
+
+    root = py_trees.composites.Sequence("Sequence")
+    for action in ["Action 1", "Action 2", "Action 3"]:
+        b = py_trees.behaviours.Count(
+                name=action,
+                fail_until=0,
+                running_until=1,
+                success_until=10)
+        root.add_child(b)
+    behaviour_tree = py_trees.trees.BehaviourTree(root)
+    snapshot_visitor = py_trees.visitors.SnapshotVisitor()
+    behaviour_tree.add_post_tick_handler(
+        functools.partial(post_tick_handler,
+                        snapshot_visitor))
+    behaviour_tree.visitors.append(snapshot_visitor)
+
+prints:  
+![example ascii representation runtime](https://github.com/srothh/ppmrob/assets/128387629/0e5507eb-e281-4493-86dd-6e50e2a18e89)
+
+## Tips
+
+### Behaviours
+- Keep the scope of a single behaviour tight and focused, deploy larger concepts as subtrees
+
+### Trees
+- Make sure your pre/post tick handlers and visitors are all very light.
+- A good tick-tock rate for higher level decision making is around 500ms.
+
+## Glossary
+
+### tick
+
+When a behaviour ticks, it is executing a small, non-blocking chunk of code that checks a variable or triggers/monitors/returns the result of an external action.
+
+When a behaviour tree ticks, it traverses the behaviours (starting at the root of the tree), ticking each behaviour, catching its result and then using that result to make decisions on the direction the tree traversal will take. This is the decision part of the tree. Once the traversal ends back at the root, the tick is over (in this space you can pause to avoid eating the cpu, send some statistics out to a monitoring program, manipulate the underlying blackboard (data), …).
+
+Always keep in mind that your behaviours’ executions must be light. There is no parallelising here and your tick time needs to remain small. The tree should be solely about decision making, not doing any actual blocking work. Any blocking work should be happening somewhere else with a behaviour simply in charge of starting/monitoring and catching the result of that work.
+
+## Demos
+
+### [py-trees-demo-action-behaviour](https://docs.ros.org/en/noetic/api/py_trees/html/demos.html#module-py_trees.demos.action)
+
+Connects to a subprocess to initiate a goal, and monitors the progress of that goal at each tick until the goal is completed, at which time the behaviour itself returns with success or failure (depending on success or failure of the goal itself).  
+This is typical of a behaviour that is connected to an external process responsible for driving hardware, conducting a plan, or a long running processing pipeline (e.g. planning/vision).  
+
+## Programs
+
+### py-trees-render
+
+Point this program at a method which creates a root to render to dot/svg/png. Examples:
+
+    $ py-trees-render py_trees.demos.stewardship.create_tree
+    $ py-trees-render --name=foo py_trees.demos.stewardship.create_tree
+    $ py-trees-render --kwargs='{"level":"all"}' py_trees.demos.dot_graphs.create_tree
+
+## [Module API](https://docs.ros.org/en/noetic/api/py_trees/html/modules.html#module-api)
+
+
+
+
+
+
