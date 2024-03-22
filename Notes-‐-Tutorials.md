@@ -188,6 +188,7 @@ ROS handles asynchronous communication with “**_callback functions_**”. Thes
 subscriber node, but are called automatically by ROS anytime a message is received in a subscribed topic (i.e. we never
 call them directly). We can then use variables to pass the information received by our callback into our main loop,
 which will determine which key was pressed and respond accordingly.
+- keep as short as possible, since it interrupts the execution flow
 
 That is, every time this subscriber receives a message, it will automatically invoke the callback function and pass the
 received message to that function through its parameter.
@@ -793,7 +794,9 @@ Point this program at a method which creates a root to render to dot/svg/png. Ex
 
 ## [Module API](https://docs.ros.org/en/noetic/api/py_trees/html/modules.html#module-api)
 
-
+# Python
+## Convention
+Prefix single underscore to non-public instance variables, e.g., `self._rate = rate`
 
 
 
