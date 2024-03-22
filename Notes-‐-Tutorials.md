@@ -468,13 +468,13 @@ Behaviours in `py_trees` are created by subclassing the [`Behaviour`](https://do
             Minimal one-time initialisation. A good rule of thumb is
             to only include the initialisation relevant for being able
             to insert this behaviour in a tree for offline rendering to
-            dot graphs. I.e.:
+            dot graphs. Other one-time initialisation requirements should be met via
+            the setup() method. I.e.:
             - No HW connections, e.g. usb lidars
             - No middleware connections to other SW, e.g. ROS pubs/subs/services
             - No need to fire up other needlessly heavy resources, e.g. heavy threads 
             in the background
-            Other one-time initialisation requirements should be met via
-            the setup() method.
+            
             """
             super(Foo, self).__init__(name)
 
@@ -511,6 +511,8 @@ Behaviours in `py_trees` are created by subclassing the [`Behaviour`](https://do
             Any initialisation you need before putting your behaviour
             to work.  
             Configures and resets the behaviour ready for (repeated) execution.
+            If you have vital initialisation in `setup()` ==> put a guard in here
+            to barf the first time your behaviour is ticked if setup has not been called/succeeded!
             """
             self.logger.debug("  %s [Foo::initialise()]" % self.name)
 
@@ -521,12 +523,15 @@ Behaviours in `py_trees` are created by subclassing the [`Behaviour`](https://do
 
             What to do here?
             - Triggering, checking, monitoring. Anything...but do not block!
+                - Never blocks, at most it just monitors the progress and holds up any 
+                decision making required by a tree that is ticking the behaviour by 
+                setting it’s status to RUNNING.
             - Set a feedback message
+                - A behavior has a naturally built in feedback message that can be cleared in the `initialise()` or `terminate()` methods and 
+                updated in the `update()` method. Alter a feedback message when significant events occur - e.g., victim found?
             - must return a py_trees.Status.[RUNNING, SUCCESS, FAILURE]
-            Is responsible for deciding the behaviour [Status](https://docs.ros.org/en/noetic/api/py_trees/html/behaviours.html#status-section).  
-            Never blocks, at most it just monitors the progress and holds up any 
-            decision making required by a tree that is ticking the behaviour by 
-            setting it’s status to RUNNING.
+            Is responsible for deciding the behaviour status 
+            (see https://docs.ros.org/en/noetic/api/py_trees/html/behaviours.html#status-section).   
             """
             self.logger.debug("  %s [Foo::update()]" % self.name)
             ready_to_make_a_decision = random.choice([True, False])
