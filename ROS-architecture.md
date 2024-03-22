@@ -15,14 +15,6 @@ Inspired by professor:
 **Return home:**
 - `home_coordinates` info! not yet sure how
 
-**Battery low?**:
-- constants in common folder:
-    - THRESHOLD
-    - topic name
-- publisher of the topic with:
-    - topic type: [`sensor_msgs.BatteryState`](https://docs.ros.org/en/melodic/api/sensor_msgs/html/msg/BatteryState.html)
-        - fill the `percentage` field
-
 **Victim found?**
 - constants in common folder:
     - topic name
