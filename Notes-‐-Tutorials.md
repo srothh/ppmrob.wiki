@@ -1,5 +1,5 @@
 # ROS - Project file structure ([source](https://www.yahboom.net/public/upload/upload-html/1640334504/7.2%20Introduction%20of%20project%20files.html))
-`build`, `devel` and `install` folders are automatically created by the `catkin_make` (or `catkin_make install`) command.
+`build`, `devel` (and `install`) folders are automatically created by the `catkin_make` (`catkin_make install`) command.
 ## Function package
 File structure:
 
