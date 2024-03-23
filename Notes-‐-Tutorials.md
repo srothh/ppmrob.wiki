@@ -376,15 +376,6 @@ if __name__ == '__main__':
 ![closed_loop_control](https://github.com/srothh/ppmrob/assets/128387629/8d755a7e-9ba5-4ad4-86a3-f30b11839bcd)
 
 ## ROS services
-
-`rosservice list`
-
-`rosservice info <service_name>`
-
-`rosservice call <name> "<data>"`, e.g., `rosservice call /turtle1/set_pen "{r: 200, g" 0, b: 0, width: 4. 'off': 0}"`
-
-`rossrv show <type>` shows data in message
-
 ### Combining service and topic in same node
 
 ```python
