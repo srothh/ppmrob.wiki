@@ -166,6 +166,181 @@ Built package can be found under e.g., `catkin_ws/build`.
 Since we will use Python, which is directly interpreted, we will be able to directly start the Python node without
 building with `catkin_make` again.
 
+### Python scripts
+`#!/usr/bin/env python3` as first line since we use ROS noetic
+
+```python
+#!/usr/bin/env python3
+
+import rospy  # the library should be added as package dependency for the package on which working here
+
+if __name__ == '__main__':
+    rospy.init_node("test_node")
+    rospy.loginfo("Hello from this node")
+    rospy.logwarn("Logging warning")
+    rospy.logerr("Error")
+    rospy.sleep(1.0)
+```
+
+We need to configure VS code to get autocompletion. 3 extensions recommended:
+
+1. Python (from MS)
+2. CMake
+3. ROS (from MS)
+
+After starting the master node (after sourcing global ROS installation and your current workspace) you can simply
+run it per python or using `rosrun <my_package> <my_node>.py`.
+
+```python
+#!/usr/bin/env python3
+
+import rospy  # the library should be added as package dependency for the package on which working here
+
+if __name__ == '__main__':
+    rospy.init_node("test_node")
+    rate = rospy.Rate(10)  # 10 Hz
+    while not rospy.is_shutdown():  # create infinite loop as long as the node is alive
+        rospy.loginfo("Loop")
+        rate.sleep()
+```
+
+### ROS commands
+
+`rosnode list` showw current nodes running (e.g., `/rosout` provided by ROS for [probably] output)
+
+When same node started again (same name), it wil kill the old one at work in the current terminal.
+
+### ROS Topic
+#### ROS publisher
+
+```python
+#!/usr/bin/env python3
+import rospy
+from geometry_msgs.msg import Twist
+
+if __name__ == '__main__':
+    rospy.init_node("publisher")
+    # infor about msg for next step can be gotten by: 
+    # 1. rostopic info <topic_name>
+    # 2. copy Type field value
+    # 3. rosmsg show <copied_value>
+    pub = rospy.Publisher("/turtle1/cmd_vel", Twist, queue_size=10)  # name from example
+rate = rospy.Rate(2)
+while not rospy.is_shutdown():
+    msg = Twist()
+    msg.linear.x = 2.0  # turtle facing right goes forward, left down (0,0,0)
+    msg.angular.z = 1.0  # we don't need to fill everything, missing fields are filled with defaults
+    pub.publish(msg)
+    rate.sleep()
+```
+
+Also add the new dependency to `package.xml`:
+
+```
+...
+<build_depend>geometry_msgs</build_depend>
+<build_export_depend>geometry_msgs</build_export_depend>
+<exec_depend>geometry_msgs</exec_depend>
+```
+
+#### ROS subscriber
+
+Can be seen using `rostopic info <topic_name>`.
+
+```python
+#!/usr/bin/env python3
+import rospy  # the library should be added as package dependency for the package on which working here
+from turtlesim.msg import Pose  # also add to `package.xml` as done in publisher example
+
+
+def pose_callback(msg: Pose):
+    rospy.loginfo("(" + str(msg.x) + ", " + str(msg.y) + ")")
+
+
+if __name__ == '__main__':
+    rospy.init_node("turtle_pose_subscriber")  # start node (doesn't have to be the same as the file name)
+    sub = rospy.Subscriber("/turtle1/pose", Pose, callback=pose_callback)  # can have multiple subscribers
+    rospy.spin()  # block to process with multiple callbacks, kill with Ctrl+C
+```
+
+#### Combine publisher and subscriber in a closed loop system
+
+Will create `turtle_controller.py` node to subscribe to both nodes so far.
+
+```python
+import rospy  # the library should be added as package dependency for the package on which working here
+from turtlesim.msg import Pose  # also add to `package.xml` as done in publisher example
+from geometry_msgs.msg import Twist
+
+
+def pose_callback(pose: Pose):
+    cmd = Twist()
+    if pose.x > 9.0 or pose.x < 2.0 or pose.y > 9.0 or pose.y < 2.0:
+        # danger zone ==> turn around, until out of danger zone
+        cmd.linear.x = 1.0  # some empirical values from the author
+        cmd.angular.z = 1.4
+    else:  # make it rush straight
+        cmd.linear.x = 5.0
+        cmd.angular.z = 0.0
+    pub.publish(cmd)
+
+
+if __name__ == '__main__':
+    rospy.init_node("turtle_controller")  # start node (doesn't have to be the same as the file name)
+    pub = rospy.Publisher("/turtle1/cmd_vel", Twist, queue_size=10)
+    sub = rospy.Subscriber("/turtle1/pose", Pose, callback=pose_callback)  # can have multiple subscribers
+    rospy.spin()
+```
+![closed_loop_control](https://github.com/srothh/ppmrob/assets/128387629/8d755a7e-9ba5-4ad4-86a3-f30b11839bcd)
+
+### ROS services
+#### Combining service and topic in same node
+
+```python
+import rospy  # the library should be added as package dependency for the package on which working here
+from turtlesim.msg import Pose  # also add to `package.xml` as done in publisher example
+from geometry_msgs.msg import Twist
+from turtlesim.srv import SetPen
+
+previous_x = 0
+
+
+def call_set_pen_service(r, g, b, width, off):  # parameters read per commands above
+    try:
+        set_pen = rospy.ServiceProxy("/turtle1/set_pen", SetPen)
+        response = set_pen(r, g, b, width, off)
+        rospy.loginfo(response)
+    except rospy.ServiceException as e:
+        rospy.logwarn(e)
+
+
+def pose_callback(pose: Pose):
+    cmd = Twist()
+    if pose.x > 9.0 or pose.x < 2.0 or pose.y > 9.0 or pose.y < 2.0:
+        # danger zone ==> turn around, until out of danger zone
+        cmd.linear.x = 1.0  # some empirical values from the author
+        cmd.angular.z = 1.4
+    else:  # make it rush straight
+        cmd.linear.x = 5.0
+        cmd.angular.z = 0.0
+    pub.publish(cmd)
+    global previous_x  # service is not meant to be called on each interation ==> introduce this variable
+    if pose.x >= 5.5 > previous_x:
+        call_set_pen_service(255, 0, 0, 3, 0)
+    elif pose.x < 5.5 <= previous_x:
+        call_set_pen_service(0, 255, 0, 3, 0)
+    previous_x = pose.x
+
+
+if __name__ == '__main__':
+    rospy.init_node("turtle_controller")  # start node (doesn't have to be the same as the file name)
+    rospy.wait_for_service("/turtle1/set_pen")
+    # call_set_pen_service(255, 0, 0, 3, 0) # try the service callback
+    pub = rospy.Publisher("/turtle1/cmd_vel", Twist, queue_size=10)
+    sub = rospy.Subscriber("/turtle1/pose", Pose, callback=pose_callback)  # can have multiple subscribers
+    rospy.spin()
+```
+
 # About Docker (from [virginia](https://less-lab-uva.github.io/CS4501-Fall2022/labs/lab1/))
 Docker allows us to create an isolated Ubuntu enviroment that is runnable _from inside another operating system_.  
 More specifically, Docker allows us to create [images](https://docs.docker.com/glossary/#image), a blueprint that
