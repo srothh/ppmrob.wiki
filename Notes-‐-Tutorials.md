@@ -293,15 +293,6 @@ if __name__ == '__main__':
 When same node started again (same name), it wil kill the old one at work in the current terminal.
 
 ## ROS Topic
-
-`rostopic list`
-
-`rostopic info <topic_name>`
-
-`rostopic echo <topic_name>`
-
-`rosmsg show std_msgs/String`
-
 ### ROS publisher
 
 ```python
