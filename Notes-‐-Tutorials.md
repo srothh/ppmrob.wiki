@@ -124,20 +124,6 @@ automatically and how to start three software modules (nodes) `rocket_engine`, `
 Each of the nodes belongs to the rocketship package (pkg). We want the `main_controller` to output to screen (the
 terminal). Save the file and go back to your terminal.
 
-## RQT Graph
-
-However, when you get to work on larger systems, it sometimes helps to visualize the software modules and their
-communication altogether.
-
-While running nodes do `rqt_graph`.
-
-## RQT Plot
-
-For identifying data patterns or trends, sometimes if helps to visualize the data through plots. To do this, we will use
-the `rqt_plot` tool that is part of `rqt`.
-
-While nodes running, start `rqt` in separate Docker container.
-
 # About ROS from [virginia](https://less-lab-uva.github.io/CS4501-Fall2022/labs/lab2/)
 
 In ROS, a [node](https://wiki.ros.org/Nodes) is a process that performs a computation. A robot system will usually
