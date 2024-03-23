@@ -8,6 +8,7 @@
 5. Run your commands. Examples: `rostopic list`, `rostopic echo <topic>`, `rostopic info <topic_name>`
 
 # ROS commands
+Pipes are your friend. Example: `rostopic type /rosout | rosmsg show`
 ## Topics
 `rostopic --help` and search from there (same holds for all of the following).
 ## Services
