@@ -6,3 +6,26 @@
 3. Open terminal in the running container: `docker exec -it /bin/bash`.
 4. `source devel/setup.bash`
 5. Run your commands. Examples: `rostopic list`, `rostopic echo <topic>`, `rostopic info <topic_name>`
+
+# ROS commands
+## Topics
+`rostopic --help` and search from there (same holds for all of the following).
+## Services
+`rosservice`
+### Examples
+`rosservice call /turtle1/set_pen "{r: 200, g" 0, b: 0, width: 4. 'off': 0}"`
+### ROS Service types
+`rossrv`
+## Nodes
+`rosnode`
+### Run nodes
+`rosrun`
+## ROS messages
+`rosmsg`
+### Examples
+`rosmsg show std_msgs/String`
+## RQT (the all-in-one solution?)
+`rqt` and from their anything you wish to do per under "Plugins".
+### Examples
+`rqt_graph` - visualize SW modules and their communication (ellipsis are nodes, rectangles data sent)
+`rqt_plot` - identify data patterns or trends
