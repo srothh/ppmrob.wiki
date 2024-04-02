@@ -740,6 +740,543 @@ Point this program at a method which creates a root to render to dot/svg/png. Ex
 ## Convention
 Prefix single underscore to non-public instance variables, e.g., `self._rate = rate`
 
+# PyTreesRos
+
+ROS Py Trees extends the Py Trees package with wrappers, patterns and debugging tools for use in ROS.
+
+
+# Features
+
+## Behaviours
+
+`py_trees_ros.actions.ActionClient([name, …])`	A generic action client interface.  
+`py_trees_ros.battery.ToBlackboard(name[, …])`	Subscribes to the battery message and writes battery data to the blackboard.  
+`py_trees_ros.subscribers.CheckData([name, …])`	Check a subscriber to see if it has received data.  
+`py_trees_ros.subscribers.EventToBlackboard([…])`	Listen for events (`std_msgs.msg.Empty`) on a subscriber and writes the result to the blackboard.  
+`py_trees_ros.subscribers.ToBlackboard([…])`	Saves the latest message to the blackboard and immediately returns success.  
+`py_trees_ros.subscribers.WaitForData([name, …])`	Waits for a subscriber’s callback to be triggered.
+
+## Blackboards
+
+The `Blackboard Exchange` wraps a Blackboard with a ROS API to provide easy introspection of a blackboard from outside the tree.
+
+You get this for free in the `ROS Behaviour Tree` manager and the py-trees-blackboard-watcher command line utility provides a convenient means of interacting with the watching services.
+
+## Trees
+
+The `ROS Behaviour Tree` extends the core `Behaviour Tree` class with a few ROS style adornments. The major features currently include:
+- Publishers for ascii/dot tree visualisations and the blackboard
+- A publisher which dumps the entire tree at every change for the rqt plugin
+- Bagging of the tree for offline visualisation and debugging
+
+## Visualisation
+One of the following:
+- ascii tree publishers (which lack formatting):
+
+        rostopic echo /tree/ascii/tree
+        rostopic echo /tree/ascii/snapshot
+- tree-watcher frontend (which adds ascii formatting):
+
+        py-trees-tree-watcher --tree
+        py-trees-tree-watcher --snapshot
+        py-trees-tree-watcher --namespace my_tree --snapshot
+
+-  `rqt_py_trees` plugin which tunes in to the `~log/tree` topic
+
+# Tutorials
+
+## Dependencies
+
+`sudo apt install ros-noetic-rqt-py-trees ros-noetic-rqt-reconfigure`
+
+## Tutorial 1 - Data Gathering
+
+### About
+
+In this, the first of the tutorials, we start out by using a behaviour to collect battery data from a ros subscriber and cache the result on the blackboard for other behaviours to utilise.
+
+In short, it takes the asynchronicity out of the subscriber callbacks and when it comes to sharing the data, it is far simpler to access the blackboard than to manage multiple subscribers spread across the entire behaviour tree.
+
+Usually you will end up with a collection of data gatherers at the front end of your behaviour tree which will always run and will happen before any decision branching can occur in the tree.
+
+### Tree
+![tutorial1_tree](https://github.com/srothh/ppmrob/assets/128387629/47220fb4-7b63-4633-a1f9-05dedd179c7b)
+
+    def create_root():
+        """
+        Create a basic tree and start a 'Topics2BB' work sequence that
+        takes the asynchronicity out of subscription.
+
+        Returns:
+            :class:`~py_trees.behaviour.Behaviour`: the root of the tree
+        """
+        root = py_trees.composites.Parallel("Tutorial")
+
+        topics2bb = py_trees.composites.Sequence("Topics2BB")
+        battery2bb = py_trees_ros.battery.ToBlackboard(name="Battery2BB",
+                                                    topic_name="/battery/state",
+                                                    threshold=30.0
+                                                    )
+        priorities = py_trees.composites.Selector("Priorities")
+        idle = py_trees.behaviours.Running(name="Idle")
+
+        root.add_child(topics2bb)
+        topics2bb.add_child(battery2bb)
+        root.add_child(priorities)
+        priorities.add_child(idle)
+        return root
+
+You’ll also notice the dummy branch for priority jobs (complete with idle behaviour that is always `RUNNING`). This configuration is typical of the [data gathering](https://docs.ros.org/en/noetic/api/py_trees_ros/html/terminology.html#term-data-gathering) pattern.
+
+### Behaviours
+
+The tree makes use of the `py_trees_ros.battery.ToBlackboard` behaviour.
+
+    class ToBlackboard(subscribers.ToBlackboard):
+        """
+        Subscribes to the battery message and writes battery data to the blackboard.
+        Also adds a warning flag to the blackboard if the battery
+        is low - note that it does some buffering against ping-pong problems so the warning
+        doesn't trigger on/off rapidly when close to the threshold.
+
+        When ticking, updates with :attr:`~py_trees.common.Status.RUNNING` if it got no data,
+        :attr:`~py_trees.common.Status.SUCCESS` otherwise.
+
+        Blackboard Variables:
+            * battery (:class:`sensor_msgs.msg.BatteryState`)[w]: the raw battery message
+            * battery_low_warning (:obj:`bool`)[w]: False if battery is ok, True if critically low
+
+        Args:
+            name (:obj:`str`): name of the behaviour
+            topic_name (:obj:`str`) : name of the battery state topic
+            threshold (:obj:`float`) : percentage level threshold for flagging as low (0-100)
+        """
+        def __init__(self, name, topic_name="/battery/state", threshold=30.0):
+            super(ToBlackboard, self).__init__(name=name,
+                                            topic_name=topic_name,
+                                            topic_type=sensor_msgs.BatteryState,
+                                            blackboard_variables={"battery": None},
+                                            clearing_policy=py_trees.common.ClearingPolicy.NEVER
+                                            )
+            self.blackboard = py_trees.blackboard.Blackboard()
+            self.blackboard.battery = sensor_msgs.BatteryState()
+            self.blackboard.battery.percentage = 0.0
+            self.blackboard.battery.power_supply_status = sensor_msgs.BatteryState.POWER_SUPPLY_STATUS_UNKNOWN
+            self.blackboard.battery_low_warning = False   # decision making
+            self.threshold = threshold
+
+        def update(self):
+            """
+            Call the parent to write the raw data to the blackboard and then check against the
+            threshold to determine if the low warning flag should also be updated.
+            """
+            self.logger.debug("%s.update()" % self.__class__.__name__)
+            status = super(ToBlackboard, self).update()
+            if status != py_trees.common.Status.RUNNING:
+                # we got something
+                if self.blackboard.battery.percentage > self.threshold + 5.0:
+                    self.blackboard.battery_low_warning = False
+                elif self.blackboard.battery.percentage < self.threshold:
+                        self.blackboard.battery_low_warning = True
+                        rospy.logwarn_throttle(60, "%s: battery level is low!" % self.name)
+                # else don't do anything in between - i.e. avoid the ping pong problems
+
+                self.feedback_message = "Battery level is low" if self.blackboard.battery_low_warning else "Battery level is ok"
+            return status
+
+This behaviour will cause the entire tree will tick over with `SUCCESS` so long as there is data incoming. If there is no data incoming, it will simply block and prevent the rest of the tree from acting.
+
+Run `roslaunch py_trees_ros tutorial_one.launch --screen` and see with `rostopic echo /tree/blackboard`
+
+
+## Tutorial 2 - Adding a Battery Check
+
+### About
+
+Here we add the first decision. What to do if the battery is low? For this, we’ll get the robot to flash it’s led strip.
+
+### Tree
+![tut2_tree](https://github.com/srothh/ppmrob/assets/128387629/80d05e1e-fcd0-4991-829f-f0b156ffb89d)
+
+The white coloured ellipse shown here is a decorated behaviour (in this case a `Selector` with the `success_is_failure()` decorator (looking forward to better visualisations for this in the future)).
+
+    def create_root():
+        # behaviours
+        root = py_trees.composites.Parallel("Tutorial")
+        topics2bb = py_trees.composites.Sequence("Topics2BB")
+        battery2bb = py_trees_ros.battery.ToBlackboard(name="Battery2BB",
+                                                    topic_name="/battery/state",
+                                                    threshold=30.0
+                                                    )
+        priorities = py_trees.composites.Selector("Priorities")
+        battery_check = py_trees.meta.success_is_failure(py_trees.composites.Selector)(name="Battery Emergency")
+        is_battery_ok = py_trees.blackboard.CheckBlackboardVariable(
+            name="Battery Ok?",
+            variable_name='battery_low_warning',
+            expected_value=False
+        )
+        flash_led_strip = py_trees_ros.tutorials.behaviours.FlashLedStrip(
+            name="FlashLEDs",
+            colour="red")
+        idle = py_trees.behaviours.Running(name="Idle")
+
+        # tree
+        root.add_children([topics2bb, priorities])
+        topics2bb.add_child(battery2bb)
+        priorities.add_children([battery_check, idle])
+        battery_check.add_children([is_battery_ok, flash_led_strip])
+        return root
+
+Here we’ve added a high priority branch for dealing with a low battery that causes the hardware strip to flash.
+
+An important point here is to make sure that the flashing behaviour gets invalidated as soon as the battery becomes ok again. This will trigger the flashing behaviour’s terminate method (see below) to send off a command to clear the request. To do this we’ve made use of a higher priority ‘Is Battery Ok?’ check underneath the selector, but also had to decorate the selector with `success_is_failure()` to make sure the priority branch is chosen appropriately.
+
+*When designing, it’s very useful to get a visual on what you are doing, even before you actually execute or implement anything more than a tree of skeleton behaviours. For this tutorial, you can render with:* `py-trees-render py_trees_ros.tutorials.two.create_root`
+
+### Behaviours
+
+    class FlashLedStrip(py_trees.behaviour.Behaviour):
+        """
+        This behavoiur simply shoots a command off to the LEDStrip to flash
+        a certain colour and returns :attr:`~py_trees.common.Status.RUNNING`.
+        Note that this behaviour will never return with
+        :attr:`~py_trees.common.Status.SUCCESS` but will send a clearing
+        command to the LEDStrip if it is cancelled or interrupted by a higher
+        priority behaviour.
+
+        Args:
+            name (:obj:`str`): name of the behaviour
+            topic_name (:obj:`str`) : name of the battery state topic
+            colour (:obj:`str`) : colour to flash ['red', 'green', blue']
+        """
+        def __init__(self, name, topic_name="/led_strip/command", colour="red"):
+            super(FlashLedStrip, self).__init__(name=name)
+            self.topic_name = topic_name
+            self.colour = colour
+
+        def setup(self, timeout):
+            """
+            Args:
+                timeout (:obj:`float`): time to wait (0.0 is blocking forever)
+
+            Returns:
+                :obj:`bool`: whether it timed out trying to setup
+            """
+            self.publisher = rospy.Publisher(self.topic_name, std_msgs.String, queue_size=10, latch=True)
+            self.feedback_message = "setup"
+            return True
+
+        def update(self):
+            """
+            Annoy the led strip to keep firing every time it ticks over (the led strip will clear itself
+            if no command is forthcoming within a certain period of time). This behaviour will only finish if it
+            is terminated or interrupted from above.
+            """
+            self.logger.debug("%s.update()" % self.__class__.__name__)
+            self.publisher.publish(std_msgs.String(self.colour))
+            self.feedback_message = "flashing {0}".format(self.colour)
+            return py_trees.common.Status.RUNNING
+
+        def terminate(self, new_status):
+            """
+            Shoot off a clearing command to the led strip.
+
+            Args:
+                new_status (:class:`~py_trees.common.Status`): the behaviour is transitioning to this new status
+            """
+            self.publisher.publish(std_msgs.String(""))
+
+A new feature here is the way it uses the terminate method to put a ‘fullstop’ to the commands sent when ticking. Note also that it is permanently in the RUNNING state while ticking. Behaviours do not have to return `SUCCESS` or `FAILURE`, they can be just as involved in the decision making via the way they behave when cancelled or interrupted.
+
+## Tutorial 3 - Blackboards!
+
+### About
+
+Tutorial three is a repeat of Tutorial 2 - Adding a Battery Check. The purpose of this tutorial however is to introduce the publishers and services provided to allow introspection of the blackboard from ROS. Publishers and services are provided by the `Blackboard Exchange` embedded in the `ROS Behaviour Tree` and interaction via the `py-trees-blackboard-watcher` command line utility.
+
+### Running
+
+    $ roslaunch py_trees_ros tutorial_three.launch --screen
+In another shell:
+
+    # check the entire board
+    $ py-trees-blackboard-watcher
+    # determine what you may stream
+    $ py-trees-blackboard-watcher --list-variables
+    # pull a simple variable
+    $ py-trees-blackboard-watcher battery_low_warning
+    # drill down to get a variable
+    $ py-trees-blackboard-watcher battery/percentage
+
+## Tutorial 4 - Introspecting the Tree
+
+### About
+
+Again, this is a repeat of Tutorial 2 - Adding a Battery Check. The `ROS Behaviour Tree` used in these tutorials provide several ROS connections for tree introspection.
+
+### Running
+
+    $ roslaunch py_trees_ros tutorial_four.launch --screen
+Shell Introspection (in our case replace namespace `tree` with `planner`):
+
+    # identify the tree publishers
+    $ rostopic list | grep tree
+    # a static ascii view of the tree (lacks formatting)
+    $ rostopic echo /tree/ascii/tree
+    # a static ascii view of the tree (with formatting)
+    $ py-trees-tree-watcher --tree
+    # a dynamic view of the tree (lacks formatting), with current state and feedback messages
+    $ rostopic echo /tree/ascii/snaphots
+    # a dynamic view of the tree (with formatting)
+    $ py-trees-tree-watcher --snapshot
+    # at what behaviour did decision making turn around and why? often useful for other programs to know
+    $ rostopic echo /tree/tip
+
+### RQT Visualisation
+
+There is one more topic that provides the complete set of data for a tree state, that is `~/log/tree`. This is not very human readable (typically very large), but can be used for other tools such as `rqt-py-trees`.
+- Coloured States : GREEN for `SUCCESS`, RED for `FAILURE`, BLUE for `RUNNING` and GREY for unvisited.
+- Tooltips : hover over a behaviour to catch name, type, status and feedback message information
+- Timeline : rewind as you wish, note the bars indicating where important events occured
+- Fit : disable auto-resizing by unchecking the ‘Fit’ button to handle large trees which become unreadable in a small window
+
+## Tutorial 5 - Action Clients
+
+### About
+
+new items arriving:
+- A gui for manually triggering events
+- A gui (same one) for visualising the led strip status
+- A lower priority work branch triggered from the gui
+- A first action client behaviour
+- A kind of pre-emption, via behaviour tree decision logic
+
+### Tree
+![tut5_tree](https://github.com/srothh/ppmrob/assets/128387629/45df1ba7-988b-4705-bb19-44bd12c63e8f)
+
+    def create_root():
+        # behaviours
+        root = py_trees.composites.Parallel("Tutorial")
+        topics2bb = py_trees.composites.Sequence("Topics2BB")
+        scan2bb = py_trees_ros.subscribers.EventToBlackboard(
+            name="Scan2BB",
+            topic_name="/dashboard/scan",
+            variable_name="event_scan_button"
+        )
+        battery2bb = py_trees_ros.battery.ToBlackboard(name="Battery2BB",
+                                                    topic_name="/battery/state",
+                                                    threshold=30.0
+                                                    )
+        priorities = py_trees.composites.Selector("Priorities")
+        battery_check = py_trees.meta.success_is_failure(py_trees.composites.Selector)(name="Battery Emergency")
+        is_battery_ok = py_trees.blackboard.CheckBlackboardVariable(
+            name="Battery Ok?",
+            variable_name='battery_low_warning',
+            expected_value=False
+        )
+        flash_led_strip = py_trees_ros.tutorials.behaviours.FlashLedStrip(
+            name="Flash Red",
+            colour="red")
+
+        scan = py_trees.composites.Sequence(name="Scan")
+        is_scan_requested = py_trees.blackboard.CheckBlackboardVariable(
+            name="Scan?",
+            variable_name='event_scan_button',
+            expected_value=True
+        )
+        scan_preempt = py_trees.composites.Selector(name="Preempt?")
+        is_scan_requested_two = py_trees.meta.success_is_running(py_trees.blackboard.CheckBlackboardVariable)(
+            name="Scan?",
+            variable_name='event_scan_button',
+            expected_value=True
+        )
+        scanning = py_trees.composites.Parallel(name="Scanning", policy=py_trees.common.ParallelPolicy.SUCCESS_ON_ONE)
+        scan_rotate = py_trees_ros.actions.ActionClient(
+            name="Rotate",
+            action_namespace="/rotate",
+            action_spec=py_trees_msgs.RotateAction,
+            action_goal=py_trees_msgs.RotateGoal(),
+            override_feedback_message_on_running="rotating"
+        )
+        scan_flash_blue = py_trees_ros.tutorials.behaviours.FlashLedStrip(name="Flash Blue", colour="blue")
+        scan_celebrate = py_trees.composites.Parallel(name="Celebrate", policy=py_trees.common.ParallelPolicy.SUCCESS_ON_ONE)
+        scan_flash_green = py_trees_ros.tutorials.behaviours.FlashLedStrip(name="Flash Green", colour="green")
+        scan_pause = py_trees.timers.Timer("Pause", duration=3.0)
+        idle = py_trees.behaviours.Running(name="Idle")
+
+        # tree
+        root.add_children([topics2bb, priorities])
+        topics2bb.add_children([scan2bb, battery2bb])
+        priorities.add_children([battery_check, scan, idle])
+        battery_check.add_children([is_battery_ok, flash_led_strip])
+        scan.add_children([is_scan_requested, scan_preempt, scan_celebrate])
+        scan_preempt.add_children([is_scan_requested_two, scanning])
+        scanning.add_children([scan_rotate, scan_flash_blue])
+        scan_celebrate.add_children([scan_flash_green, scan_pause])
+
+#### Guards
+![guard_example_from_tut](https://github.com/srothh/ppmrob/assets/128387629/91255306-58ec-402f-80b1-d3ef2601841a)
+
+The entire scan branch is protected by a [guard](https://docs.ros.org/en/noetic/api/py_trees_ros/html/terminology.html#term-guard) (note that the blackbox in the above diagram is exactly that, a black box representing the lower part of the tree). Once the scan event is received, this branch gets to work until it either finishes, or is pre-empted by the higher priority low battery branch.
+- A ***guard*** is a behaviour at the start of a work sequence that checks for a particular condition (e.g. is battery low?). If the check succeeds, then the door is opened to the rest of the work sequence.
+
+
+#### A Kind of Preemption
+![preemption_example_from_tut](https://github.com/srothh/ppmrob/assets/128387629/dce007aa-5e51-4b59-a161-650254bd743b)
+
+The second part of the tree enables a kind of pre-emption on the scanning action. If a new request comes in, it will trigger the secondary scan event check, invalidating whatever scanning action was currently running. This will clear the led command and cancel the rotate action. On the next tick, the scan event check will fail (it was consumed on the last tick) and the scanning will restart.
+> This is not true pre-emption since it cancels the rotate action and restarts it. It is however, exactly the pattern that is required in many instances. For true pre-emption you could bundle both scan check and rotation action in the same behaviour or dynamically insert action goals on the fly from the parent class.
+
+#### Handling Failure
+
+If the rotate action should fail, then the whole branch will also fail. Subsequently dropping the robot back to its idle state. A failure event could be generated by simply watching either the ‘Scanning’ parallel or the `tip()` of the tree and reacting to it’s state change.
+
+### Behaviours
+
+py_trees_ros/tutorials/five.py#action_client_instantiation:
+
+    scan_rotate = py_trees_ros.actions.ActionClient(
+            name="Rotate",
+            action_namespace="/rotate",
+            action_spec=py_trees_msgs.RotateAction,
+            action_goal=py_trees_msgs.RotateGoal(),
+            override_feedback_message_on_running="rotating"
+    )
+
+py_trees_ros/actions.py#ActionClient:
+
+    class ActionClient(py_trees.behaviour.Behaviour):
+        """
+        A generic action client interface. This simply sends a pre-configured
+        goal to the action client.
+
+        Cases where you might want to subclass and extend this behaviour:
+
+        * Update the goal data in :meth:`~py_trees_ros.actions.ActionClient.initialise()`
+
+        * e.g. use blackboard data to determine the new characteristics of your goal
+        * Trigger true pre-emption by sending a new goal in :meth:`~py_trees_ros.actions.ActionClient.update()`
+
+        Args:
+            name (:obj:`str`): name of the behaviour
+            action_spec (:obj:`any`): spec type for the action (e.g. move_base_msgs.msg.MoveBaseAction)
+            action_goal (:obj:`any`): preconfigured action goal (e.g. move_base_msgs.msg.MoveBaseGoal())
+            action_namespace (:obj:`str`): where you can find the action topics
+            override_feedback_message_on_running (:obj:`str`): override the feedback message from the server
+
+        Feedback messages are often accompanied with detailed messages that continuously change - since these
+        are not significant and we don't want to log every change due to these messages, you can provide an override
+        here that simply signifies the action is running.
+
+        @todo: a more comprehensive way of filtering/parsing feedback messages to customise a running state so
+        that it can identify and react to 'significant' events while running.
+        """
+        def __init__(self, name="Action Client", action_spec=None, action_goal=None, action_namespace="/action",
+                    override_feedback_message_on_running="moving"):
+            super(ActionClient, self).__init__(name)
+            self.action_client = None
+            self.sent_goal = False
+            self.action_spec = action_spec
+            self.action_goal = action_goal
+            self.action_namespace = action_namespace
+            self.override_feedback_message_on_running = override_feedback_message_on_running
+
+        def setup(self, timeout):
+            """
+            Args:
+                timeout (:obj:`float`): time to wait (0.0 is blocking forever)
+
+            Returns:
+                :obj:`bool`: whether it timed out trying to setup
+            """
+            self.logger.debug("%s.setup()" % self.__class__.__name__)
+            self.action_client = actionlib.SimpleActionClient(
+                self.action_namespace,
+                self.action_spec
+            )
+            if not self.action_client.wait_for_server(rospy.Duration(timeout)):
+                self.logger.error("{0}.setup() could not connect to the action server at '{1}'".format(self.__class__.__name__, self.action_namespace))
+                self.action_client = None
+                return False
+            return True
+
+        def initialise(self):
+            """
+            Reset the internal variables.
+            """
+            self.logger.debug("{0}.initialise()".format(self.__class__.__name__))
+            self.sent_goal = False
+
+        def update(self):
+            """
+            Check only to see whether the underlying action server has
+            succeeded, is running, or has cancelled/aborted for some reason and
+            map these to the usual behaviour return states.
+            """
+            self.logger.debug("{0}.update()".format(self.__class__.__name__))
+            if not self.action_client:
+                self.feedback_message = "no action client, did you call setup() on your tree?"
+                return py_trees.Status.INVALID
+            # pity there is no 'is_connected' api like there is for c++
+            if not self.sent_goal:
+                self.action_client.send_goal(self.action_goal)
+                self.sent_goal = True
+                self.feedback_message = "sent goal to the action server"
+                return py_trees.Status.RUNNING
+            self.feedback_message = self.action_client.get_goal_status_text()
+            if self.action_client.get_state() in [actionlib_msgs.GoalStatus.ABORTED,
+                                                actionlib_msgs.GoalStatus.PREEMPTED]:
+                return py_trees.Status.FAILURE
+            result = self.action_client.get_result()
+            if result:
+                return py_trees.Status.SUCCESS
+            else:
+                self.feedback_message = self.override_feedback_message_on_running
+                return py_trees.Status.RUNNING
+
+        def terminate(self, new_status):
+            """
+            If running and the current goal has not already succeeded, cancel it.
+
+            Args:
+
+The `ActionClient` is a generic template that can be used as a drop-in for very simply monitoring the aborted/cancelled/running/success state of an underlying controller with a pre-configured goal.
+
+### Running
+After `roslaunch py_trees_ros tutorial_five.launch --screen` can play:
+- Press the scan button to start a scan
+- Press the scan button again while mid-scanning to pre-empt
+- Set battery low in reconfigure whilst mid-scanning to priority switch
+
+## Tutorial 6 - Context Switching
+
+### About
+
+This tutorial inserts a context switching behaviour to run in tandem with the scan rotation. It will reconfigure the rotation speed (to be slower) and enable a hypothetical safety sensor pipeline immediately prior to running the rotate action and subsequently reset the context to what it was before commencing upon termination (success/failure or interruption from above) of the scan.
+
+https://docs.ros.org/en/noetic/api/py_trees_ros/html/tutorials.html#id13
+
+## FAQ
+
+### Do I need to Continuously Tick-Tock?
+Not at all - you can set your own pace. This can be useful if you wish to tick only when an external trigger is received (a common trick to minimise cpu usage in games):
+
+    ...
+    rate = rospy.Rate(10)
+    while True:
+        if some_external_trigger:
+            tree.tick_once()
+            rate.sleep()
+
+## Programs
+
+[**py-trees-blackboard-watcher**](https://docs.ros.org/en/noetic/api/py_trees_ros/html/programs.html#py-trees-blackboard-watcher)
+E.g.:
+
+    $ py-trees-blackboard-watcher --list-variables
+    $ py-trees-blackboard-watcher access_point odom/pose/pose/position
+
+## [Module API](https://docs.ros.org/en/noetic/api/py_trees_ros/html/modules.html)
 
 
 
