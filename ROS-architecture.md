@@ -30,6 +30,72 @@ Useful links (versions important!):
 - [py_trees_ros documentation](https://docs.ros.org/en/noetic/api/py_trees_ros/html/)
 - [py_trees docs](https://docs.ros.org/en/noetic/api/py_trees/html/)
 
+## Blackboard
+```
+Blackboard
+  battery             :
+    header: 
+      seq: 0
+      stamp: 
+        secs: 0
+        nsecs:         0
+      frame_id: ''
+    voltage: 0.0
+    temperature: 0.0
+    current: 0.0
+    charge: 0.0
+    capacity: 0.0
+    design_capacity: 0.0
+    percentage: 0.0
+    power_supply_status: 0
+    power_supply_health: 0
+    power_supply_technology: 0
+    present: False
+    cell_voltage: []
+    cell_temperature: []
+    location: ''
+    serial_number: ''
+  battery_low_warning : False
+  home_coordinates    :
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  victim_found        : False
+```
+### Blackboard variables
+```
+Blackboard Variables:
+    battery
+        /capacity
+        /cell_temperature
+        /cell_voltage
+        /charge
+        /current
+        /design_capacity
+        /header
+            /frame_id
+            /seq
+            /stamp
+                /nsecs
+                /secs
+        /location
+        /percentage
+        /power_supply_health
+        /power_supply_status
+        /power_supply_technology
+        /present
+        /serial_number
+        /temperature
+        /voltage
+    battery_low_warning
+    home_coordinates
+        /x
+        /y
+        /z
+    victim_found
+```
+
+
 # Drone 
 
 ## Tello
