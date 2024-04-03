@@ -24,7 +24,7 @@ Inspired by professor:
 
 ## Behavior Tree
 Probably as a behavior tree of following structure:
-![image](https://github.com/srothh/ppmrob/assets/128387629/d61acff4-ce35-43cf-a0dd-a5096b497fad)
+![bt](https://github.com/srothh/ppmrob/assets/128387629/674a6d99-a9ee-496a-bc46-fc43ddd3d20f)
 
 Useful links (versions important!): 
 - [py_trees_ros documentation](https://docs.ros.org/en/noetic/api/py_trees_ros/html/)
