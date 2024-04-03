@@ -28,5 +28,5 @@ Pipes are your friend. Example: `rostopic type /rosout | rosmsg show`
 ## RQT (the all-in-one solution?)
 `rqt` and from their anything you wish to do per under "Plugins".
 ### Examples
-`rqt_graph` - visualize SW modules and their communication (ellipsis are nodes, rectangles data sent)
+`rqt_graph` - visualize SW modules and their communication (ellipsis are nodes, rectangles data sent)  
 `rqt_plot` - identify data patterns or trends
