@@ -298,7 +298,7 @@ Subscriptions:
 
 first run this on local machine to allow all users to connect to the X-Server
 ```
-$ host +
+$ xhost +
 ```
 see: https://stackoverflow.com/questions/49169055/docker-tkinter-tclerror-couldnt-connect-to-display
 
