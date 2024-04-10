@@ -1,7 +1,7 @@
 See link to [Miro board](https://miro.com/welcomeonboard/YTNMNlFOSnh0dGZsUWl0N0g4dFlqZVpmZnkyZ3l3V3BJOGpBWUxJd2NFN1NyUFpLY1BhTTNZbWltb3ZlQ3BFenwzNDU4NzY0NTQ4MzM3ODQxNzU1fDI=?share_link_id=793241545947)
 
 At the moment:
-![rosgraph](https://github.com/srothh/ppmrob/assets/128387629/5ca97c9f-3a9f-4a2d-887d-47e6387cff9d)
+![rosgraph](https://github.com/srothh/ppmrob/assets/128387629/9355477a-0202-4588-a8eb-422f289d909e)
 
 Inspired by professor:
 ![image](https://github.com/srothh/ppmrob/assets/128387629/44ed9a6d-8caf-4cca-97a8-08d6b19d12a0)
@@ -10,16 +10,25 @@ Inspired by professor:
 # Planning
 
 ## Actions/Topics/Services
-### Needed
+### Actions
+#### Client
+"Fly home":
+- sends as a goal `Point(x=0.0, y=0.0, z=0.0)` to the action server under namespace `defaults.Control.MOVE_ACTION_NAMESPACE` using definition from `control.msg.PlanningMove*`
 
-**Return home:**
-- `home_coordinates` info! not yet sure how
+"Land ...":
+- sends as a goal the command `defaults.TelloCommands.LAND` to the action server under namespace `defaults.Control.COMMAND_ACTION_NAMESPACE` using definition from `control.msg.PlanningCommand*`
 
-**Victim found?**
-- constants in common folder:
-    - topic name
-- publisher of the topic with:
-    - topic type: `std_msgs.msg.Bool`
+"Takeoff":
+- sends as a goal the command `defaults.TelloCommands.TAKEOFF` to the action server under namespace `defaults.Control.COMMAND_ACTION_NAMESPACE` using definition from `control.msg.PlanningCommand*`
+
+### Topics
+#### Subscriber
+"VictimFound2BB":
+- gathers data from topic `defaults.Mapping.VICTIM_FOUND_TOPIC_NAME` of type `Bool` and saves the value of the `data` subfield to the Blackboard, from where is it used in further behaviors ticked by the current behavior tree tick
+
+"Batttery2BB":
+- gathers data from topic `defaults.drone_battery_sensor_publish_topic_name` of type `sensor_msgs.msg.BatteryState` and saves the value of the whole message to the Blackboard
+  - once the `battery/percentage` value is under `defaults.Drone.BATTERY_THRESHOLD` it will change the value of the `battery_low_warning` BB var to `True`, which is a precondition for flying home
 
 
 ## Behavior Tree
@@ -56,10 +65,6 @@ Blackboard
     location: ''
     serial_number: ''
   battery_low_warning : False
-  home_coordinates    :
-    x: 0.0
-    y: 0.0
-    z: 0.0
   victim_found        : False
 ```
 ### Blackboard variables
@@ -88,10 +93,6 @@ Blackboard Variables:
         /temperature
         /voltage
     battery_low_warning
-    home_coordinates
-        /x
-        /y
-        /z
     victim_found
 ```
 
