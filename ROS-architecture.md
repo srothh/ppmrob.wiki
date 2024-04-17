@@ -33,7 +33,7 @@ Inspired by professor:
 
 ## Behavior Tree
 Probably as a behavior tree of following structure:
-![bt](https://github.com/srothh/ppmrob/assets/128387629/169c1ac6-73ed-4334-8f6e-a40941477408)
+![bt](https://github.com/srothh/ppmrob/assets/128387629/553d5177-96dd-4579-b58b-2fbe9667095c)
 
 Useful links (versions important!): 
 - [py_trees_ros documentation](https://docs.ros.org/en/noetic/api/py_trees_ros/html/)
