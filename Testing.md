@@ -62,5 +62,14 @@ ENV LAUNCH_FILE mobrob.launch
 $ docker compose  up -d --build ros_master cockpit cv mapping rviz
 ```
 
+after successful connention to the drone the cockpit windows shows up. Set waypoints by clicking on the graph on the left.
+
+NOTE:
+* the x axis will be the direction the drone is facing while powered on.
+* drone takes off when waypoints avalilable, lands at the last waypoint
+* hitting space lands the drone
+
+
+
 
 
