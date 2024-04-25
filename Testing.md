@@ -30,3 +30,37 @@ Pipes are your friend. Example: `rostopic type /rosout | rosmsg show`
 ### Examples
 `rqt_graph` - visualize SW modules and their communication (ellipsis are nodes, rectangles data sent)  
 `rqt_plot` - identify data patterns or trends
+
+# Test Drone in Lab
+
+start the test environment with mock planning and control node. Doing so will enable you to set waypoints in cockpit.
+
+## configure cockpit to start with mocks
+
+* edit `src/cockpit/launch/mobrob.launch` to start mocks
+
+```
+<launch>
+  <node pkg="cockpit" type="control_node.py" name="control_node" output="screen"/>
+  <node pkg="cockpit" type="planning_node.py" name="planning_node" output="screen"/>
+  <!-- <node pkg="drone_dummy" type="drone_dummy_node.py" name="drone_node" output="screen"/> -->
+  <node pkg="cockpit" type="cockpit_node.py" name="cockpit_node" output="screen"/> 
+  <node pkg="cockpit" type="odometry_node.py" name="odometry_node" output="screen"/>
+</launch>
+```
+
+* edit `src/cockpit/Dockerfile` to use the edited launch file
+
+```
+ENV LAUNCH_FILE mobrob.launch
+
+```
+
+* start docker containers
+
+```
+$ docker compose  up -d --build ros_master cockpit cv mapping rviz
+```
+
+
+
