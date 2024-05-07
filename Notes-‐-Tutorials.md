@@ -340,6 +340,8 @@ if __name__ == '__main__':
     sub = rospy.Subscriber("/turtle1/pose", Pose, callback=pose_callback)  # can have multiple subscribers
     rospy.spin()
 ```
+## ROS import from other package
+See [this link](https://roboticsbackend.com/ros-import-python-module-from-another-package/).
 
 # About Docker (from [virginia](https://less-lab-uva.github.io/CS4501-Fall2022/labs/lab1/))
 Docker allows us to create an isolated Ubuntu enviroment that is runnable _from inside another operating system_.  
