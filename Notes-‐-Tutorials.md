@@ -363,15 +363,20 @@ We have 3 workstations:
   > This step is otpional, but it lets you type the hostname instead of the IP address each time.
 2. Check connection between machines
   - There must be complete, bi-directional connectivity between all pairs of machines -> Ping the workstations to check connectivity.
-    - make sure you don’t have a firewall blocking your communications on the network
+    - make sure you don’t have a firewall blocking your communications on the network: If there is a firewall, or other obstruction, between a pair of machines that you want to use with ROS, you need to create a virtual network to connect them. We recommend [openvpn](http://openvpn.net/).
+  -  `netcat -l <port > 1024>` and `netcat <hostname> <the same port>` successfully connects 
 3. ROS Commands
 (Also, don’t forget to configure the ROS environment before everything else, i.e. source the desired catkin workspace.)
   - `adam`: `roscore`
   - clients: `export ROS_MASTER_URI=http://adam:11311`
-    - remember to perform on each terminal you open OR add the following lines into `~/.bashrc`(change to hostname and/or IP address):
+    - remember to perform on each terminal you open OR add the following lines into `~/.bashrc`(change to hostname and/or IP address of `adam` and IP address of this machine):
 
           export ROS_MASTER_URI=http://X.X.X.X:11311
           export ROS_IP=Y.Y.Y.Y 
+
+**Though the process may seem complete now, there are certain issues that need to be fixed.** The clocks of the computers may not be synchronized and it may cause the system to have latency while communicating data. Check the latency of a client laptop using the following command: `sudo ntpdate <IP address of ROS server>`.  
+This command will show the latency and if it is not under 0.5 second, follow steps outlined [here](https://roboticsknowledgebase.com/wiki/networking/ros-distributed/) under paragraph of same text.
+  - Tip: Try not to run any graphics such as Rviz or RQt on the clients while communicating as they consume a lot of bandwidth and may cause the system to slow down. All the computers can be controlled from the server laptop for any commands that need to run on them by performing ‘ssh’ into the client laptop from the server laptop.
 
 # About Docker (from [virginia](https://less-lab-uva.github.io/CS4501-Fall2022/labs/lab1/))
 Docker allows us to create an isolated Ubuntu enviroment that is runnable _from inside another operating system_.  
