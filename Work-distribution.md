@@ -1,7 +1,7 @@
 Approximately as following:
 - **CV**: Simon, Maddi
-- **Drone**: Lazafi, (Simon)
-- **Control** + **Odometry**: Turok, Diamond, Elena? 
-- **Planung**: Peto, (Lazafi, Peter)
-- **Batterie**: Peter
-- **Simulation**: Turok
+- **Drone**: Lazafi
+- **Odometry**: Elena
+- **Mapping**: Diamond
+- **Control**: Turok (auch **Simulation**)
+- **Planung**: Pato, Peter
