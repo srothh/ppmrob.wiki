@@ -370,8 +370,8 @@ We have 3 workstations:
   - clients: `export ROS_MASTER_URI=http://adam:11311`
     - remember to perform on each terminal you open OR add the following lines into `~/.bashrc`(change to hostname and/or IP address):
 
-        export ROS_MASTER_URI=http://X.X.X.X:11311
-        export ROS_IP=Y.Y.Y.Y 
+          export ROS_MASTER_URI=http://X.X.X.X:11311
+          export ROS_IP=Y.Y.Y.Y 
 
 # About Docker (from [virginia](https://less-lab-uva.github.io/CS4501-Fall2022/labs/lab1/))
 Docker allows us to create an isolated Ubuntu enviroment that is runnable _from inside another operating system_.  
