@@ -343,6 +343,36 @@ if __name__ == '__main__':
 ## ROS import from other package
 See [this link](https://roboticsbackend.com/ros-import-python-module-from-another-package/).
 
+## ROS multiple machines
+[Source](https://atlas-itn.eu/wp-content/uploads/2021/10/ROS_multiple_machine_final.pdf).
+### ROS multiple mahcines basic rules
+- All the machines must be on the same network.
+- All the workstation have to “see” the same master
+- Pay attention to network configuration, since many problem are often related to this part!
+
+![image](https://github.com/srothh/ppmrob/assets/128387629/73927708-191a-4839-a96e-3aaeb6404e5f)
+
+### ROS multiple machines example [!!NOT YET TESTED!!]
+We have 3 workstations:
+- The master will be running on `adam` (192.168.203.1).
+- `emily` (192.168.203.2) and `mike` (192.168.203.3) will be running other nodes.
+
+1. Setup hostnames (optional)
+  - Add IP addresses and hostnames of all the other machines in the network, in `/etc/hosts` file. Remember to set static IP addresses 
+(as given above).
+  > This step is otpional, but it lets you type the hostname instead of the IP address each time.
+2. Check connection between machines
+  - There must be complete, bi-directional connectivity between all pairs of machines -> Ping the workstations to check connectivity.
+    - make sure you don’t have a firewall blocking your communications on the network
+3. ROS Commands
+(Also, don’t forget to configure the ROS environment before everything else, i.e. source the desired catkin workspace.)
+  - `adam`: `roscore`
+  - clients: `export ROS_MASTER_URI=http://adam:11311`
+    - remember to perform on each terminal you open OR add the following lines into `~/.bashrc`(change to hostname and/or IP address):
+
+        export ROS_MASTER_URI=http://X.X.X.X:11311
+        export ROS_IP=Y.Y.Y.Y 
+
 # About Docker (from [virginia](https://less-lab-uva.github.io/CS4501-Fall2022/labs/lab1/))
 Docker allows us to create an isolated Ubuntu enviroment that is runnable _from inside another operating system_.  
 More specifically, Docker allows us to create [images](https://docs.docker.com/glossary/#image), a blueprint that
