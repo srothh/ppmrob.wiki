@@ -33,11 +33,14 @@ Inspired by professor:
 
 ## Behavior Tree
 Probably as a behavior tree of following structure:
-![bt](https://github.com/srothh/ppmrob/assets/128387629/553d5177-96dd-4579-b58b-2fbe9667095c)
+![bt](https://github.com/srothh/ppmrob/assets/128387629/137c55d6-af6c-48c4-96b9-b77deb9f6513)
 
 Useful links (versions important!): 
 - [py_trees_ros documentation](https://docs.ros.org/en/noetic/api/py_trees_ros/html/)
 - [py_trees docs](https://docs.ros.org/en/noetic/api/py_trees/html/)
+
+### BT Interactive Waypoints Mode
+![bt_interactive](https://github.com/srothh/ppmrob/assets/128387629/4fa8239a-b080-4afb-a0b8-2ecd94b16816)
 
 ## Blackboard
 ```
