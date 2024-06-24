@@ -30,6 +30,12 @@ Inspired by professor:
 - gathers data from topic `defaults.drone_battery_sensor_publish_topic_name` of type `sensor_msgs.msg.BatteryState` and saves the value of the whole message to the Blackboard
   - once the `battery/percentage` value is under `defaults.Drone.BATTERY_THRESHOLD` it will change the value of the `battery_low_warning` BB var to `True`, which is a precondition for flying home
 
+"Map2BB":
+- gathers data from topic 'defaults.Mapping.OCCUPANCY_GRID_TOPIC_NAME' of type 'nav_msgs/OccupancyGrid' and saves the grid width, grid data and origin in dedicated Blackboard variables 'BB_VAR_MAP_WIDTH', 'BB_VAR_MAP_DATA', 'BB_VAR_MAP_ORIGIN' respectively.
+
+"World_pos2BB":
+- gathers data from topic 'defaults.Odometry.WORLD_POSITION_TOPIC_NAME' of type 'geometry_msgs/PoseStamped' and saves it in a Blackboard variable 'BB_VAR_WORLD_POS'
+
 
 ## Behavior Tree
 Probably as a behavior tree of following structure:
