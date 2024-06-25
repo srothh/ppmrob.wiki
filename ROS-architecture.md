@@ -38,7 +38,6 @@ Inspired by professor:
 
 
 ## Behavior Tree
-Probably as a behavior tree of following structure:
 ![bt](https://github.com/srothh/ppmrob/assets/128387629/8afbd68e-ad87-4940-ac7e-238bb626ad9e)
 
 Useful links (versions important!): 
