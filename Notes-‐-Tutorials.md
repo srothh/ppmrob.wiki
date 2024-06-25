@@ -604,6 +604,44 @@ Behaviours in `py_trees` are created by subclassing the [`Behaviour`](https://do
             """
             self.logger.debug("  %s [Foo::terminate()][%s->%s]" % (self.name, self.status, new_status))
 
+Other skeleton:
+```
+class Leaf(py_trees.Behaviour):
+    """
+    Connects to a subprocess to initiate a goal, and monitors the progress of that goal at each tick until the goal is completed, at which time the behaviour itself returns with success or failure (depending on success or failure of the goal itself).
+    Key point - this behaviour itself should not be doing any work!
+    Keep the scope of a single behaviour tight and focused, deploy larger concepts as subtrees.
+    """
+
+    def __init__(self, name="Leaf"):
+        super(Leaf, self).__init__(name)
+        self.logger.debug(
+            "  %s [%s::__init__()]" % (self.name, self.__class__.__name__)
+        )
+
+    def setup(self, timeout=15):
+        self.logger.debug("  %s [%s::setup()]" % (self.name, self.__class__.__name__))
+        return True
+
+    def initialise(self):
+        self.logger.debug(
+            "  %s [%s::initialise()]" % (self.name, self.__class__.__name__)
+        )
+
+    def update(self):
+        self.logger.debug("  %s [%s::update()]" % (self.name, self.__class__.__name__))
+        """  
+        Preempted - Processing of the goal was canceled by either another goal, or a cancel request sent to the action server
+        Aborted - The goal was terminated by the action server without an external request from the action client to cancel
+        """
+        return py_trees.common.Status.SUCCESS
+
+    def terminate(self, new_status):
+        self.logger.debug(
+            "  %s [%s::terminate()][%s->%s]"
+            % (self.name, self.__class__.__name__, self.status, new_status)
+        )
+```
 ### Lifecycle
   
 The parent `tick()` method is responsible for determining when to call `initialise()`, `stop()` and `terminate()` methods.  
