@@ -15,5 +15,6 @@ TODO (initial page for Peter V. to be filled up)
     - any corresponding constants (also in `common` folder)
 - created `.env` files for Docker, as `docker_planner_vars.env` was required for parametrization
 - other files required for correct functioning of the package (e.g., `Dockerfile`, `package.xml`, `docker-compose.yml`, ...) were adjusted by both maintainers on an as-needed basis
+- most of the material in Wiki
 
 
