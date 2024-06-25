@@ -52,7 +52,10 @@ _Notable behaviors_:
 In case that the behavior tree fails the drone will be led into a safe state (`stop` and `land` commands will be sent).
 
 # Testing
-How I have test the correct functionality of my work (I have ROS noetic installed locally - as shown in this lecture, I am using Visual Studio Code, I have installed PyTrees and PyTreesRos locally as well, and I have added the exported the ROS command):
+How I have test the correct functionality of my work (I have ROS noetic installed locally - as shown in this lecture, I am using Visual Studio Code, I have installed PyTrees and PyTreesRos locally as well, and I have exported the source command for ROS):
+> [!IMPORTANT]
+> Disclaimer: for testing my work, depending on the method of testing, the environment variable `INTERACTIVE_WAYPOINTS` in `docker_planner_vars.env` OR `interactive` in `planner.launch` OR the argument given to the terminal command to start the planner node should be set to `True` and some number of waypoints should be specified in order to reasonably test. Along the same lines the number of victims should be positive. When testing "Path planning"-related work the appropriate value for the interactive mode would be `False`.
+
 1. executed in the catkin workspace: `catkin_make clean` and `catkin_make`
 2. open two more terminals - one will be used for `rqt` and one for launching the required mocked action servers
 3. `source devel/setup.bash` in the terminals used for mocking and running the planner node
