@@ -47,3 +47,22 @@ _Notable behaviors_:
 - "VictimFound2BB": gathers data from topic `defaults.CV.VICTIM_LINES_TOPIC_NAME` of type `PolygonStamped` and saves the value of the `polygon.points` subfield to the blackboard, from where is it used in further behaviors ticked by the current behavior tree tick to decide whether a rescue maneuver should be performed
 - "Takeoff": sends as a goal the command `defaults.TelloCommands.TAKEOFF` to the action server under namespace `defaults.Control.COMMAND_ACTION_NAMESPACE` using definition from `control.msg.PlanningCommand`
 - "Land ...": same as in the case of "Battery check"
+
+#### `FAILURE`
+In case that the behavior tree fails the drone will be led into a safe state (`stop` and `land` commands will be sent).
+
+# Testing
+How I have test the correct functionality of my work (I have ROS noetic installed locally- as shown in this lecture, I am using Visual Studio Code, I have installed PyTrees and PyTreesRos locally as well, and I have added the exported the ROS command):
+1. executed in the catkin workspace: `catkin_make clean` and `catkin_make`
+2. open two more terminals - one will be used for `rqt` and one for launching the required mocked action servers
+3. `source devel/setup.bash` in the terminals used for mocking and running the planner node
+4. `roslaunch planner mocks.launch` - the failures are only for mocks that are irrelevant for testing my work, we now should have mocked action server running for sending commands and moves from the planner node 
+5. start `rqt` in another terminal
+6. in the last available terminal run, e.g., `rosrun planner planner_node.py _num_of_victims_to_rescue:=2 _interactive_waypoints:=true _waypoints_arr:=[50,0,50,50,0,0]`
+    - by changing the values of the private parameters for the planner node we can initialize the behavior tree for different testing scenarios
+    - one could also just run `roslaunch planner planner.launch` and test the planner node with the default values as set in the `planner.launch` file or specify the values as described in the launch file
+    - if testing in per Docker is preferred, one can change the values of the corresponding private parameters in the `docker_planner_vars.env` file
+7. under `Plugins` menu in `rqt` we can (assumed installed PyTreesRos) visualize the running behavior along with other useful information (which behavior is returning which status, etc.) by choosing `Visualization` -> `Behaviour Tree` and publish on relevant topics to influence its behavior under `Topics` -> `Message Publisher`
+    - one way of identifying the relevant topics is to inspect the node graph while the mocks and the planner node are running - these are `/cv/victims` and `/drone/battery`:
+    ![node_graph](https://github.com/srothh/ppmrob/assets/128387629/79e91ab7-59e2-43f1-af2a-94dfffe334f7)
+    - for example, change `/drone/battery/percentage` to be lower than the pre-defined threshold
