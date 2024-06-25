@@ -35,6 +35,7 @@ _Notable behaviors_:
 - "Batttery2BB": gathers data from topic `defaults.drone_battery_sensor_publish_topic_name` of type `sensor_msgs.msg.BatteryState` and saves the value of the whole message to the Blackboard
   - once the battery percentage value is under `defaults.Drone.BATTERY_THRESHOLD` it will change the value of the `battery_low_warning` blackboard variable to `True`, which is a precondition for flying home
 - "Fly home": sends as a goal `Point(x=0.0, y=0.0, z=0.0)` to the action server under namespace `defaults.Control.MOVE_ACTION_NAMESPACE` using definition from `control.msg.PlanningMove`
+  - note that this is different from the behavior tree with path planning, that plans the path home (so that the drone stays in the boundaries)
 - "Land ...": sends as a goal the command `defaults.TelloCommands.LAND` to the action server under namespace `defaults.Control.COMMAND_ACTION_NAMESPACE` using definition from `control.msg.PlanningCommand`
 
 
@@ -52,7 +53,7 @@ _Notable behaviors_:
 In case that the behavior tree fails the drone will be led into a safe state (`stop` and `land` commands will be sent).
 
 # Testing
-How I have test the correct functionality of my work (I have ROS noetic installed locally - as shown in this lecture, I am using Visual Studio Code, I have installed PyTrees and PyTreesRos locally as well, and I have exported the source command for ROS):
+How I have tested the correct functionality of my work (I have ROS noetic installed locally - as shown in the lecture materials, I am using Visual Studio Code, I have installed PyTrees and PyTreesRos locally as well, and I have exported the source command for ROS):
 > [!IMPORTANT]
 > Disclaimer: for testing my work, depending on the method of testing, the environment variable `INTERACTIVE_WAYPOINTS` in `docker_planner_vars.env` OR `interactive` in `planner.launch` OR the argument given to the terminal command to start the planner node should be set to `True` and some number of waypoints should be specified in order to reasonably test. Along the same lines the number of victims should be positive. When testing "Path planning"-related work the appropriate value for the interactive mode would be `False`.
 
