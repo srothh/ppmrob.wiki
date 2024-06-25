@@ -1,4 +1,5 @@
-# Contributions (one maintainer from the group of two responsible for the planner package)
+# Contributions
+One maintainer from the group of two responsible for the `planner` package:
 - `launch` folder:
   - part of `mocks.launch`
   - `planner.launch`
@@ -16,34 +17,33 @@
 - most of the material in Wiki (at first to document learning materials possibly useful to others as well, during development for a single point of reference)
 
 # Behavior tree
-## Structure of our behavior tree (in interactive mode)
+
+## Structure of our behavior tree
+In interactive mode - same as otherwise but replaces "Path planning" related behavior with given waypoints:
 ![bt_interactive_mode](https://github.com/srothh/ppmrob/assets/128387629/743eb4a9-860d-434f-aef5-53c5b6c36ded)
-## Logic of our behavior
 
-Bei Fund wird simuliert, dass Drohne runterfliegt & landet daneben and dann zurück in Luft.
-Fertig bei N erkannten Opfer (==> beim Test: Zeitmessungen, gewonnen wenn niedrigste Zeit).
+## Logic of our behavior tree
+We start with a collection of data gatherers to collect victim and battery data from ROS subscribers and cache the results on the blackboard for other behaviors to utilize. Since PyTreesRos implements poor man's parallelism that will execute the behaviors from left to right, this will happen before any decision branching can occur in the tree.
 
-z.B. unter 10% ==> fliege nach 'Hause'.
+### Important cases
 
-# 
-Actions
-Client
-"Fly home":
+#### "Battery check"
+If the battery drops under certain threshold (as defined by `defaults.Drone.BATTERY_THRESHOLD`) the drone will return home and planner terminates.
+- We assume that the mission is started with a battery percentage above the pre-defined threshold.
+ 
+_Notable behaviors_:
+- "Batttery2BB": gathers data from topic `defaults.drone_battery_sensor_publish_topic_name` of type `sensor_msgs.msg.BatteryState` and saves the value of the whole message to the Blackboard
+  - once the battery percentage value is under `defaults.Drone.BATTERY_THRESHOLD` it will change the value of the `battery_low_warning` blackboard variable to `True`, which is a precondition for flying home
+- "Fly home": sends as a goal `Point(x=0.0, y=0.0, z=0.0)` to the action server under namespace `defaults.Control.MOVE_ACTION_NAMESPACE` using definition from `control.msg.PlanningMove`
+- "Land ...": sends as a goal the command `defaults.TelloCommands.LAND` to the action server under namespace `defaults.Control.COMMAND_ACTION_NAMESPACE` using definition from `control.msg.PlanningCommand`
 
-sends as a goal Point(x=0.0, y=0.0, z=0.0) to the action server under namespace defaults.Control.MOVE_ACTION_NAMESPACE using definition from control.msg.PlanningMove*
-"Land ...":
 
-sends as a goal the command defaults.TelloCommands.LAND to the action server under namespace defaults.Control.COMMAND_ACTION_NAMESPACE using definition from control.msg.PlanningCommand*
-"Takeoff":
+#### " Search & rescue victim"
+When a victim is found, a rescue maneuver is simulated: the drone flies down and lands in the proximity of the victim.
+- We assume that only 1 victim can be found in the FOV of the drone, always flying to the next waypoint after just performing a rescue maneuver.
+- Once it has recognized N victims, it won't continue searching.
 
-sends as a goal the command defaults.TelloCommands.TAKEOFF to the action server under namespace defaults.Control.COMMAND_ACTION_NAMESPACE using definition from control.msg.PlanningCommand*
-Topics
-Subscriber
-"VictimFound2BB":
-
-gathers data from topic defaults.Mapping.VICTIM_FOUND_TOPIC_NAME of type Bool and saves the value of the data subfield to the Blackboard, from where is it used in further behaviors ticked by the current behavior tree tick
-"Batttery2BB":
-
-gathers data from topic defaults.drone_battery_sensor_publish_topic_name of type sensor_msgs.msg.BatteryState and saves the value of the whole message to the Blackboard
-once the battery/percentage value is under defaults.Drone.BATTERY_THRESHOLD it will change the value of the battery_low_warning BB var to True, which is a precondition for flying home
-
+_Notable behaviors_:
+- "VictimFound2BB": gathers data from topic `defaults.CV.VICTIM_LINES_TOPIC_NAME` of type `PolygonStamped` and saves the value of the `polygon.points` subfield to the blackboard, from where is it used in further behaviors ticked by the current behavior tree tick to decide whether a rescue maneuver should be performed
+- "Takeoff": sends as a goal the command `defaults.TelloCommands.TAKEOFF` to the action server under namespace `defaults.Control.COMMAND_ACTION_NAMESPACE` using definition from `control.msg.PlanningCommand`
+- "Land ...": same as in the case of "Battery check"
