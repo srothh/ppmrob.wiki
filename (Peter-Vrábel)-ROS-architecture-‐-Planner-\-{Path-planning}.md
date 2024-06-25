@@ -65,4 +65,4 @@ How I have test the correct functionality of my work (I have ROS noetic installe
 7. under `Plugins` menu in `rqt` we can (assumed installed PyTreesRos) visualize the running behavior along with other useful information (which behavior is returning which status, etc.) by choosing `Visualization` -> `Behaviour Tree` and publish on relevant topics to influence its behavior under `Topics` -> `Message Publisher`
     - one way of identifying the relevant topics is to inspect the node graph while the mocks and the planner node are running - these are `/cv/victims` and `/drone/battery`:
     ![node_graph](https://github.com/srothh/ppmrob/assets/128387629/79e91ab7-59e2-43f1-af2a-94dfffe334f7)
-    - for example, change `/drone/battery/percentage` to be lower than the pre-defined threshold
+    - for example, change `/drone/battery/percentage` to be lower than the pre-defined threshold and rerun the planner node
