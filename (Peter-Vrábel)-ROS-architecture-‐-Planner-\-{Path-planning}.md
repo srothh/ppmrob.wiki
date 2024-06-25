@@ -20,7 +20,7 @@ One maintainer from the group of two responsible for the `planner` package:
 
 ## Structure of our behavior tree
 In interactive mode - same as otherwise but replaces "Path planning" related behavior with given waypoints:
-![bt_interactive_mode](https://github.com/srothh/ppmrob/assets/128387629/743eb4a9-860d-434f-aef5-53c5b6c36ded)
+![bt_interactive_mode](https://github.com/srothh/ppmrob/assets/128387629/5bc27e2c-fb84-4b9f-9f57-5b97af7c90ec)
 
 ## Logic of our behavior tree
 We start with a collection of data gatherers to collect victim and battery data from ROS subscribers and cache the results on the blackboard for other behaviors to utilize. Since PyTreesRos implements poor man's parallelism that will execute the behaviors from left to right, this will happen before any decision branching can occur in the tree.
