@@ -1,6 +1,6 @@
 **Gazebo**
 
-Materials
+### Materials
 
 Several material definitions are provided to assign colors to various parts of the drone:
 
