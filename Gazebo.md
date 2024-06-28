@@ -31,8 +31,12 @@ These properties simplify adjustments to the drone's dimensions and mass.
 
 The drone model consists of various links and joints that define the physical structure and connectivity of the components
 
-As an example: 
-
+As an example:
+```
+<link name="dummy">
+</link>
+```
+```
 <link name="body">
     <visual>
         ...
@@ -44,7 +48,14 @@ As an example:
         ...
     </collision>
 </link>
+```
 
 **Dummy Joint**
 
 A fixed joint (dummy_joint) connects a dummy link to the body link.  You can imagine it like this: the dummy is the root, i.e. the parent of the body link. Then come the arms whose parent is the body and each of these arms is the child of the body link.
+```
+<joint name="dummy_joint" type="fixed">
+    <parent link="dummy"/>
+    <child link="body"/>
+</joint>
+```
