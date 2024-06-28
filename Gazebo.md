@@ -12,9 +12,10 @@ Several material definitions are provided to assign colors to various parts of t
     * arm_material
 
 Each material has an RGBA color value.
-Properties
 
-Properties are defined using the <xacro:property> element to set key parameters for the drone's components:
+**Properties**
+
+You can think of properties as parameters and they are advantageous in that they can only be defined once and initialized with a value and can be used multiple times in the xacro file. Properties are defined using the <xacro:property> element to set key parameters for the drone's components:
 
     * propeller_radius, propeller_radius_smaller
     * propeller_height, propeller_height_offset
