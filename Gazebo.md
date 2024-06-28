@@ -26,6 +26,6 @@ Properties are defined using the <xacro:property> element to set key parameters 
     * body_height
 These properties simplify adjustments to the drone's dimensions and mass.
 
-## Links and Joints
+### Links and Joints
 
 The drone model consists of various links and joints that define the physical structure and connectivity of the components
