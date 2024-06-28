@@ -24,3 +24,4 @@ Properties are defined using the <xacro:property> element to set key parameters 
     * frame_height, frame_mass
     * arm_length_y
     * body_height
+These properties simplify adjustments to the drone's dimensions and mass.
