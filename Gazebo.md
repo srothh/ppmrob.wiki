@@ -52,7 +52,7 @@ As an example:
 
 **Dummy Joint**
 
-A fixed joint (dummy_joint) connects a dummy link to the body link.  You can imagine it like this: the dummy is the root, i.e. the parent of the body link. Then come the arms whose parent is the body and each of these arms is the child of the body link.
+A fixed joint (dummy_joint) connects a dummy link to the body link.  You can imagine it like this: the dummy is the root, i.e. the parent of the body link. Then come the arms whose parent is the body and each of these arms is the child of the body link and then come the propellers, whose parents are the respective arms and the propellers are the children of the respective arms.
 ```
 <joint name="dummy_joint" type="fixed">
     <parent link="dummy"/>
