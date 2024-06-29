@@ -88,3 +88,37 @@ The lower limits and upper describe the upper and lower limit values, in this ca
 ```
 <limit lower="-6.2830" upper="6.283" effort="2" velocity="2.0"/>
 ```
+Transmissions were used in the gazebo simulation because it represents an interface between the physical joints of a robot, i.e. the joints of the drone and the actuators.
+```
+<transmission name="transmission_propeller1">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="arm1_propeller1">
+        <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="propeller1_motor">
+        <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+</transmission>
+```
+### Gazebo Plugins
+Gazebo plugins were also used in the gazebo simulation because, for example, they enable sensor output, such as the sensor output of the camera in our case.  The libgazebo_ros_camera.so plugin enables the camera to publish image data and camera information topics in ROS.
+```
+<gazebo>
+  <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+    <robotNamespace>/control</robotNamespace>
+  </plugin>
+</gazebo>
+```
+The camera_controller plugin is now responsible for ensuring that there is a connection with the camera and the ROS system.
+```
+<gazebo reference="camera_link">
+  <sensor type="camera" name="camera1">
+    ...
+    <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+      ...
+    </plugin>
+  </sensor>
+</gazebo>
+```
+
