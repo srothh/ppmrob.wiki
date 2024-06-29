@@ -154,8 +154,13 @@ The given YAML configuration sets up the control parameters for a drone in our g
       - arm4_propeller4
       - arm6_propeller6
 ```
-If you now want to bring the propellers to a certain velocity, you can use this topic: **rostopic pub -1 /control/joint_motor_controller/command std_msgs/Float64MultiArray "data: [2.0, 2.0, 2.0, 2.0]"**
+If you now want to bring the propellers to a certain velocity, you can use this topic: **rostopic pub -1 /control/joint_velocity_controller/command std_msgs/Float64MultiArray "data: [2.0, 2.0, 2.0, 2.0]"**
 
+### Generating a URDF file
+The command **rosrun xacro xacro drone.xacro > drone.urdf** from the path /src/gazebo/urdf processes the **drone.xacro** file, which is a Xacro (XML macro) file, and generates a URDF (Unified Robot Description Format) file named **drone.urdf**.
+
+## Launch
+The launch file is located in: src/gazebo/launch/gazebo_drone.launch  . In order for the drone to spawn in the gazebo world, the drone.urdf file is specified in the launch file: **<param name="robot_description" command="cat '$(find gazebo)/urdf/drone.urdf'"/**>   The following setting in the launch file is responsible for actually spawning the drone into the gazebo world: **<node name="spawn_urdf" pkg="gazebo_ros" type="spawn_model" respawn="false" output="screen" args="-urdf -model tello_model -param robot_description"/>** Furthermore, the yaml file for the configuration is specified in the launch file and the controller manager, which provides the infrastructure to load, unload, start and stop controllers such as the joint_state_controller, joint_motor_controller and joint_velocity_controller.
 
 
 
