@@ -154,7 +154,7 @@ The given YAML configuration sets up the control parameters for a drone in our g
       - arm4_propeller4
       - arm6_propeller6
 ```
-If you now want to bring the propellers to a certain velocity, you can use this topic: **rostopic pub -1 /control/joint_velocity_controller/command std_msgs/Float64MultiArray "data: [2.0, 2.0, 2.0, 2.0]"**
+If you now want to bring the propellers to a certain velocity, you can use this topic: **rostopic pub -1 /control/joint_velocity_controller/command std_msgs/Float64MultiArray "data: [2.0, 2.0, 2.0, 2.0]"** However, terminating the controller_manager early probably means that this topic has no influence on the velocity and the camera is not visible in the simulation.
 
 ## Generating a URDF file
 The command **rosrun xacro xacro drone.xacro > drone.urdf** from the path **/src/gazebo/urdf** processes the **drone.xacro** file, which is a Xacro (XML macro) file, and generates a URDF (Unified Robot Description Format) file named **drone.urdf**.
