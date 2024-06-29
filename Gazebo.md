@@ -1,4 +1,6 @@
-**Gazebo**
+# Gazebo
+
+## drone.xacro
 
 ### Materials
 
@@ -121,4 +123,39 @@ The camera_controller plugin is now responsible for ensuring that there is a con
   </sensor>
 </gazebo>
 ```
+## Configuration
+
+### drone_control.yaml
+The given YAML configuration sets up the control parameters for a drone in our gazebo simulation. The PID (Proportional, Integral, Derivative) gains are used to regulate the rotation speed of the propellers. The **joint_state_controller** is used to publish the state of the joint, such as the position, effort and velocity. The **joint_motor_controller** is responsible for controlling the velocity of the joints called arm${i}_propeller${i}. The **joint_velocity_controller**, similar to the joint_motor_controller, is responsible for the velocity of the joints called arm${i}_propeller${i}. Both the joint_velocity_controller and the joint_motor_controller are of type JointGroupVelocityController. This controller functions for a group of joints.
+```
+/control:
+  gazebo_ros_control:   
+    pid_gains:
+      arm1_propeller1: {p: 100.0, i: 0.1, d: 10.0}
+      arm3_propeller3: {p: 100.0, i: 0.1, d: 10.0}
+      arm4_propeller4: {p: 100.0, i: 0.1, d: 10.0}
+      arm6_propeller6: {p: 100.0, i: 0.1, d: 10.0}
+    joint_state_controller:
+      type: joint_state_controller/JointStateController
+      publish_rate: 10
+
+    joint_motor_controller:
+      type: velocity_controllers/JointGroupVelocityController
+      joints:
+        - arm1_propeller1
+        - arm3_propeller3
+        - arm4_propeller4
+        - arm6_propeller6
+  joint_velocity_controller:
+    type: velocity_controllers/JointGroupVelocityController
+    joints:
+      - arm1_propeller1
+      - arm3_propeller3
+      - arm4_propeller4
+      - arm6_propeller6
+```
+If you now want to bring the propellers to a certain velocity, you can use this topic: **rostopic pub -1 /control/joint_motor_controller/command std_msgs/Float64MultiArray "data: [2.0, 2.0, 2.0, 2.0]"**
+
+
+
 
