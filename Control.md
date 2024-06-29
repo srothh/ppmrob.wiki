@@ -24,10 +24,18 @@ Implements `PlanningMoveAction` and is responsible for executing the MoveAction 
 **`planning_command_server`**
 Implements `PlanningCommandAction` to handle planning commands like takeoff or landing. The callback called **planning_decision_callback** is used as the callback function that is called when an action goal is received.
 
-self.drone_move_command: Responsible for sending commands for moving the drone.
-self.self.take_off_land_handler: Responsible for sending takeoff or land action message to the drone action server.
+**self.drone_move_command**: Responsible for sending commands for moving the drone.
+**self.self.take_off_land_handler**: Responsible for sending takeoff or land action message to the drone action server.
 
+### mapping_callback
 
+### drone_callback
+
+### planning_decision_callback
+
+### planning_callback
+
+### execute_cb
 
 
 ### takeoff_land_handler.py
