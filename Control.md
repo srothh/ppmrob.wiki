@@ -40,12 +40,15 @@ goal: This is an object containing the goal sent to the action server. It includ
 Furthermore, the execute_cb method iterates over the target points and the `calculate_rotation_and_translation()` method is called. This method Calculates the required rotation (course) and distance (distance) to move from the current position (self.prev) to the target position. Furthermore The method uses the previous and target positions with prev and target to determine the differences in the x and y coordinates between the target and prev positions.
 
 `degree_angle`: This is the course (angle) converted from radians to degrees using math.degrees.
+
 `distance`: The Euclidean distance between the two points, calculated using the Pythagorean theorem.
 
 If either rotation or translation occurs, the class `DroneMoveCommand` is called and the corresponding method `move_drone` is used. If a rotation is to occur, the course is used as an argument for the fourth parameter, i.e., the `r` parameter, and the remaining parameters are initialized with 0.0. If a translation is to occur, the distance is used as an argument for the first parameter, `x`, and the remaining parameters are initialized with 0.0.
 
-
 ### takeoff_land_handler.py
+`self.command_client`: This is the client for the command action server using CommandAction from drone.msg. This client is used to send takeoff and landing commands.
+
+The two methods handle_takeoff() and handle_land() in this class are used to receive the landing and take off commands for the drone. In the methods a CommandGoal message is created with the command set to "takeoff" and the goal is sent to the action server. With `self.command_client.wait_for_result()` it waits until the action server processes the goal and provides a result. With `self.command_client.get_result()` the result of the action is retrieved.
 
 ### drone_move_command.py
 
