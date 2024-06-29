@@ -10,11 +10,8 @@
 
 **Subscribers**
 The following subscribers were used in the control node:
-* **`/drone`**: Subscribes to `String` messages from the `drone` topic, providing data from the drone node.
-* **`/mapping_data`**: Subscribes to `String` messages from `mapping_data`, receiving data from the mapping node.
 * **`/cockpit/waypoint`**: Subscribes to `Pose` messages from `/cockpit/waypoint`, receiving planning data.
 * **`/planning_decision_data`**: Subscribes to `String` messages from `planning_decision_data`, providing decisions related to takeoff or landing.
-* **`/odometry/home_coordinates`**: Subscribes to `String` messages from `/odometry/home_coordinates`, receiving odometry data.
 
 **Action Servers**
 
