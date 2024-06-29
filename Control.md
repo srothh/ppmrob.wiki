@@ -27,13 +27,10 @@ Implements `PlanningCommandAction` to handle planning commands like takeoff or l
 **self.drone_move_command**: Responsible for sending commands for moving the drone.
 **self.self.take_off_land_handler**: Responsible for sending takeoff or land action message to the drone action server.
 
-**mapping_callback**
-
-**drone_callback**
-
 **planning_decision_callback**
+The function planning_decision_callback acts as the callback for the PlanningCommandAction action server. It handles commands for taking off and landing the drone based on the received goals.
 
-**planning_callback**
+goal: This is an object of type PlanningCommandActionGoal. It contains the command sent by the action client. If the command includes the string “takeoff”, where the string is defined in defaults.py, the TakeOffAndLandHandler class is called and the corresponding handle_takeoff() method is used. If the command contains the string “land”, the TakeOffAndLandHandler class is also called here and the corresponding handle_land() method is used. After executing the commands, a result object of type PlanningCommandResult is created. With **result.command_executed = True** it indicates that the command was executed successfully. With self.planning_command_server.set_succeeded(result) a method is called to set the action state to succeeded and send the result back to the action client.
 
 **execute_cb**
 
