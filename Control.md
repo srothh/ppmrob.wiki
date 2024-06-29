@@ -27,15 +27,15 @@ Implements `PlanningCommandAction` to handle planning commands like takeoff or l
 **self.drone_move_command**: Responsible for sending commands for moving the drone.
 **self.self.take_off_land_handler**: Responsible for sending takeoff or land action message to the drone action server.
 
-### mapping_callback
+**mapping_callback**
 
-### drone_callback
+**drone_callback**
 
-### planning_decision_callback
+**planning_decision_callback**
 
-### planning_callback
+**planning_callback**
 
-### execute_cb
+**execute_cb**
 
 
 ### takeoff_land_handler.py
