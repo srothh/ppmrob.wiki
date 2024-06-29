@@ -162,5 +162,11 @@ The command **rosrun xacro xacro drone.xacro > drone.urdf** from the path /src/g
 ## Launch
 The launch file is located in: src/gazebo/launch/gazebo_drone.launch  . In order for the drone to spawn in the gazebo world, the drone.urdf file is specified in the launch file: **<param name="robot_description" command="cat '$(find gazebo)/urdf/drone.urdf'"/**>   The following setting in the launch file is responsible for actually spawning the drone into the gazebo world: **<node name="spawn_urdf" pkg="gazebo_ros" type="spawn_model" respawn="false" output="screen" args="-urdf -model tello_model -param robot_description"/>** Furthermore, the yaml file for the configuration is specified in the launch file and the controller manager, which provides the infrastructure to load, unload, start and stop controllers such as the joint_state_controller, joint_motor_controller and joint_velocity_controller.
 
+## Launch command
+The gazebo simulation can be launched from the launch folder of the gazebo packages **src/gazebo/launch** and can be executed with the following command: **roslaunch gazebo_drone.launch**
+
+
+
+
 
 
