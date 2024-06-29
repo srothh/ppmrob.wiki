@@ -52,6 +52,15 @@ The two methods handle_takeoff() and handle_land() in this class are used to rec
 
 ### drone_move_command.py
 
+This class is used to send the movement commands to the drone.
+
+`self.drone_move_client`: This is the client for the move action server using MoveAction from drone.msg.
+
+The move_drone() method has the parameters x,y,z and r, where x,y,z stand for the respective coordinates for its movement and r serves as a parameter for its rotation angle. 
+
+The behavior is as follows: A MoveGoal object with a Transform target composed of a Vector3 for the position (x, y, z) and a Quaternion for the rotation (r) is created. Then with self.drone_move_client.send_goal(goal) sends the goal to the action server. With self.drone_move_client.wait_for_result() the result of the action is waited for and with self.drone_move_client.get_result() the result of this action is returned.
+
+
 ## Launch
 
 
