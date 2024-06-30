@@ -2,6 +2,11 @@
 
 ## Drone
 
+Drone node handles the communication with the drone. ROS Action Servers listen to commands from other nodes and relay them to the drone. Status information from the drone is published using ROS-Publishers.
+
+Tello drone is supported using a custom developed driver: `tello.py`. It supports sending multiple commands to the drone and receiving answers from the drone. Also the telemetry data from the drone is collected and sent to registered handlers which in turn publish relevant data to ROS Topics. Image data is also collected for publishing.
+ 
+
 ### test
 
 ```bash
@@ -12,11 +17,6 @@ $ rosrun drone drone_node.py
 
 
 ```
-#### Notes
-
-* if battery < 70 strange things happen, 
-** error No valid imu
-** error no joystick
 
 ### Actions
 
@@ -72,3 +72,8 @@ Execute command on drone
 
 
 
+#### Notes
+
+* if battery < 70 strange things happen, 
+** error No valid imu
+** error no joystick
