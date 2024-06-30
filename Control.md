@@ -7,7 +7,6 @@
 
 **Subscribers**
 The following subscribers were used in the control node:
-* **`/cockpit/waypoint`**: Subscribes to `Pose` messages from `/cockpit/waypoint`, receiving planning data.
 * **`/planning_decision_data`**: Subscribes to `String` messages from `planning_decision_data`, providing decisions related to takeoff or landing.
 
 **Action Servers**
