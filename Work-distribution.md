@@ -3,5 +3,6 @@ Approximately as following:
 - **Drone**: Lazafi
 - **Odometry**: Elena
 - **Mapping**: Diamond
-- **Control**: Turok (auch **Simulation**)
+- **Control**: Sebastian Moscicki
+- **Gazebo**: Sebastian Moscicki
 - **Planung**: Pato, Peter
