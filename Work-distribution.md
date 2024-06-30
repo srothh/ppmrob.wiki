@@ -1,6 +1,6 @@
 Approximately as following:
 - **CV**: Simon, Mathias
-- **Drone**: Lazafi
+- **Drone**: Attila Lazar
 - **Odometry**: Elena
 - **Mapping**: Diamond
 - **Control**: Sebastian Moscicki
