@@ -1,5 +1,5 @@
 Approximately as following:
-- **CV**: Simon, Maddi
+- **CV**: Simon, Mathias
 - **Drone**: Lazafi
 - **Odometry**: Elena
 - **Mapping**: Diamond
