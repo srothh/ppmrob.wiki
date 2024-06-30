@@ -5,4 +5,4 @@ Approximately as following:
 - **Mapping**: Mohammad El-Zoueiry
 - **Control**: Sebastian Moscicki
 - **Gazebo**: Sebastian Moscicki
-- **Planung**: Pato, Peter
+- **Planung**: Patrik Szabó, Peter Vrábel
