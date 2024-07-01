@@ -9,5 +9,5 @@ The documentation of the individual parts can be found here:
 - [[Mapping & Mapping Simulation (Mohammad El-Zoueiry) |Mapping & Mapping Simulation (Mohammad El‐Zoueiry)]]
 - [[Planner (Peter Vrábel, Patrik Szabó) |Planner (Peter Vrábel, Patrik Szabó)]]
 
-In order to run the project, just run `docker-compose up --build` inside the project root. 
+In order to run the project, just run `docker-compose up --build` or `docker-compose --profile default up` inside the project root. 
 
