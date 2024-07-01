@@ -7,7 +7,7 @@ The documentation of the individual parts can be found here:
 - [[Drone (Attila Lazar) |Drone (Attila Lazar)]]
 - [[Gazebo (Sebastian Moscicki) | Gazebo (Sebastian Moscicki)]]
 - [[Mapping & Mapping Simulation (Mohammad El-Zoueiry) |Mapping & Mapping Simulation (Mohammad El‐Zoueiry)]]
-- [[Planner (Peter Vrábel) |Planner (Peter Vrábel)]]
+- [Planner (Peter Vrábel)](https://github.com/srothh/ppmrob/wiki/Planner--(Peter-Vr%C3%A1bel))]]
 - [[Planner (Patrik Szabó) |Planner (Patrik Szabó)]]
 
 In order to run the project, just run `docker-compose up --build` or `docker-compose --profile default up --build` inside the project root. 
