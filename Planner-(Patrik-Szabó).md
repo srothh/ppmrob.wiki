@@ -25,7 +25,7 @@
 "World_pos2BB":
 - gathers data from topic 'defaults.Odometry.WORLD_POSITION_TOPIC_NAME' of type 'geometry_msgs/PoseStamped' and saves it in a Blackboard variable 'BB_VAR_WORLD_POS'
 
-## (Szabó)Path planning
+## Path planning
 The actual path planning is split up into 3 modes. The first is the dynamic path plan, second is a targeted path that moves the drone to a previously unexplored spot, and lastly there is the option to plan a path back home. As can be observed in the behavior tree graph, the drone first attempts to plan a dynamic path, based on what it sees around itself. Should this fail, it moves on to targeted planning, where it attempts to plot a path to a previously unexplored spot that it knows does not contain an obstacle. As a last resort, or in cases of emergency, the drone will plan a path to the coordinates it started out from. This logic is implemented via the selector node. The path planner uses information provided by the map2bb and world_pos2bb subscribers that save data in the respective blackboard variables as described at the start of this section. A detailed description of the algorithms used follows:
 
 ### Dynamic planning
